@@ -1,1557 +1,274 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vakta — Sabha Register</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Contract Court Jeopardy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-/* ============ TOKENS ============ */
+/* Layout: large title, sticky scoreboard, four round columns (rows on phones), question sheet */
 :root{
-  --ink: #17242b;
-  --ink-soft: #33454e;
-  --paper: #eee7d8;
-  --paper-raised: #f7f2e6;
-  --paper-line: #d9cfb8;
-  --brass: #a9642f;
-  --brass-deep: #7c4620;
-  --teal: #1f5b57;
-  --teal-deep: #14403d;
-  --red: #a13d2f;
-  --green: #3f6b3f;
-  --shadow: 0 1px 2px rgba(23,36,43,.06), 0 6px 18px rgba(23,36,43,.08);
-  --shadow-lg: 0 8px 30px rgba(23,36,43,.18);
-  --radius: 3px;
-  --font-display: 'Fraunces', serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+ --bg:#eef0f6;--ink:#141a2e;--soft:#5d6580;--glass:rgba(255,255,255,.72);--solid:#fff;--line:rgba(20,26,46,.1);
+ --brass:#8a6414;--gold1:#f6d98a;--gold2:#d4a53c;--on-gold:#2b1d02;
+ --good:#157f4b;--good-bg:#dcf5e8;--bad:#c02b36;--bad-bg:#fde5e7;
+ --r1:#3556d8;--r2:#7b3fc4;--r3:#b83263;--r4:#0f7f7a;
+ --glow1:rgba(80,110,240,.22);--glow2:rgba(212,165,60,.25);--shadow:0 10px 30px rgba(24,32,70,.12);
+ --display:'Fraunces',Georgia,serif;--body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;
 }
-*{box-sizing:border-box;}
-html,body{margin:0;padding:0;}
-body{
-  background: var(--paper);
-  background-image:
-    repeating-linear-gradient(0deg, rgba(23,36,43,0.025) 0px, rgba(23,36,43,0.025) 1px, transparent 1px, transparent 34px);
-  color: var(--ink);
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.5;
-  min-height:100vh;
-}
-::selection{ background: var(--brass); color: var(--paper-raised); }
-button{font-family:inherit;}
-input,select,textarea{font-family:inherit; font-size:14px;}
-a{color:var(--teal-deep);}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0a0e1c;--ink:#f1f2f8;--soft:#a2a9c4;--glass:rgba(35,42,70,.66);--solid:#181e35;--line:rgba(255,255,255,.12);
+ --brass:#efcd78;--good:#5ee0a0;--good-bg:#10382a;--bad:#ff8b93;--bad-bg:#421a24;
+ --glow1:rgba(80,100,230,.3);--glow2:rgba(212,165,60,.16);--shadow:0 12px 34px rgba(0,0,0,.45);color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0a0e1c;--ink:#f1f2f8;--soft:#a2a9c4;--glass:rgba(35,42,70,.66);--solid:#181e35;--line:rgba(255,255,255,.12);
+ --brass:#efcd78;--good:#5ee0a0;--good-bg:#10382a;--bad:#ff8b93;--bad-bg:#421a24;
+ --glow1:rgba(80,100,230,.3);--glow2:rgba(212,165,60,.16);--shadow:0 12px 34px rgba(0,0,0,.45);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:radial-gradient(700px 500px at 5% 0,var(--glow1),transparent),radial-gradient(700px 500px at 100% 100%,var(--glow2),transparent),var(--bg);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{cursor:default}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.seal{width:58px;height:58px;border-radius:16px;background:linear-gradient(145deg,#26336b,#0d1330);display:grid;place-items:center;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.25);flex:none}
+.titles{flex:1;min-width:200px}
+h1{font:800 clamp(28px,5vw,44px)/1.05 var(--display);margin:0;letter-spacing:-.015em}
+.sub{color:var(--soft);margin:4px 0 0;font-size:14px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border-radius:22px;box-shadow:var(--shadow)}
+.btn{padding:11px 18px;border-radius:999px;font-weight:600;background:var(--glass);border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(180deg,var(--gold1),var(--gold2));color:var(--on-gold);border-color:transparent}
+.btn:disabled{opacity:.4}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools .btn{padding:8px 14px;font-size:14px}
+#setup{max-width:560px;margin:0 auto;padding:24px;display:grid;gap:18px}
+#setup h2{font:600 24px var(--display);margin:0}
+.label{font-size:13px;font-weight:600;color:var(--soft);margin-bottom:7px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:8px 10px;border-radius:9px;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.seg button[aria-pressed="true"]{background:var(--solid);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#who button{min-width:120px}
+.names{display:grid;gap:8px}
+input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--solid)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:center}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--soft);font-weight:600;font-size:13px}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.team{padding:12px 16px;text-align:left;border-radius:18px;min-width:0}
+.team .n{font-size:13px;font-weight:600;color:var(--soft);overflow-wrap:anywhere}
+.team .s{font:800 30px var(--display);font-variant-numeric:tabular-nums}
+.team.turn{border:2px solid var(--gold2)}
+.team.turn .n{color:var(--brass)}
+.neg{color:var(--bad)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.round{padding:12px;display:flex;flex-direction:column;gap:10px;--c:var(--r1)}
+.rhead{background:var(--c);color:#fff;border-radius:14px;padding:12px;text-align:center;min-height:88px;display:flex;flex-direction:column;justify-content:center}
+.rhead small{font-size:12px;opacity:.85;font-weight:600}
+.rhead b{font:600 19px/1.15 var(--display)}
+.tiles{display:grid;gap:10px}
+.tile{height:84px;border-radius:16px;background:linear-gradient(160deg,#222d5e,#0f1636);color:#f6d98a;font:800 32px var(--display);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px rgba(8,12,34,.28);transition:transform .15s,box-shadow .15s}
+.tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:inset 0 0 0 2px #d4a53c,0 12px 22px rgba(8,12,34,.35)}
+.tile:disabled{background:var(--line);color:var(--soft);box-shadow:none;font:600 14px var(--body)}
+@media(max-width:760px){.board{grid-template-columns:1fr}.rhead{min-height:0}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.tile{height:62px;font-size:21px}.tile:disabled{font-size:12px}}
+.overlay{position:fixed;inset:0;background:rgba(5,8,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--solid);border:1px solid var(--line);border-radius:28px;width:min(760px,100%);max-height:100%;overflow:auto;padding:12px 22px 22px;box-shadow:0 30px 70px rgba(0,0,0,.45);animation:up .35s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes up{from{transform:translateY(50px) scale(.96)}to{transform:none}}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pill{font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:6px 12px;border-radius:999px}
+.stakes{font-size:13px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
+.clock{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--gold2) var(--p,100%),var(--line) 0)}
+.clock button{width:50px;height:50px;border-radius:50%;background:var(--solid);font-weight:700;font-variant-numeric:tabular-nums}
+.case{font:600 clamp(21px,3.4vw,27px)/1.2 var(--display);color:var(--brass);margin:14px 0 8px}
+.qtext{margin:0 0 16px;font-size:clamp(16px,2.2vw,19px)}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line)}
+.opt i{font-style:normal;font-weight:700;width:30px;height:30px;border-radius:9px;background:var(--line);display:grid;place-items:center;flex:none}
+.opt[aria-pressed="true"]{border-color:var(--gold2)}
+.opt[aria-pressed="true"] i{background:var(--gold2);color:var(--on-gold)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.actions .primary{flex:1;min-width:160px}
+.verdict{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--line)}
+.verdict.good{background:var(--good-bg)}.verdict.bad{background:var(--bad-bg)}
+.verdict b{display:block;font:600 21px var(--display);margin-bottom:4px}
+.verdict p{margin:0}
+.winner{text-align:center;padding:26px}
+.winner h2{font:800 clamp(30px,6vw,46px)/1.1 var(--display);margin:8px 0;color:var(--brass);overflow-wrap:anywhere}
+.winner ol{list-style:none;padding:0;text-align:left}
+.winner li{display:flex;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums}
+.winner .actions{justify-content:center}
+.confetti{position:fixed;top:-12px;width:9px;height:15px;z-index:30;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.confetti{display:none}}
 
-/* scrollbar minimal */
-::-webkit-scrollbar{width:10px;height:10px;}
-::-webkit-scrollbar-thumb{background:var(--paper-line);border-radius:6px;}
-::-webkit-scrollbar-track{background:transparent;}
-
-/* ============ LAYOUT SHELL ============ */
-.shell{
-  display:grid;
-  grid-template-columns: 220px 1fr;
-  min-height:100vh;
-}
-@media (max-width: 860px){
-  .shell{grid-template-columns: 1fr;}
-  .spine{display:none;}
-}
-
-/* ---- Left ledger spine ---- */
-.spine{
-  background: var(--ink);
-  color: var(--paper);
-  padding: 28px 0 20px;
-  position: sticky; top:0; height:100vh;
-  display:flex; flex-direction:column;
-  border-right: 6px double var(--brass-deep);
-}
-.spine-brand{
-  padding: 0 22px 22px;
-  border-bottom: 1px solid rgba(238,231,216,0.15);
-  margin-bottom: 10px;
-}
-.spine-brand .mark{
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-}
-.spine-brand .sub{
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: var(--brass);
-  margin-top: 4px;
-}
-.spine-nav{ flex:1; overflow-y:auto; padding: 6px 0; }
-.spine-item{
-  display:flex; align-items:baseline; gap:10px;
-  padding: 9px 22px;
-  cursor:pointer;
-  border-left: 3px solid transparent;
-  transition: background .15s, border-color .15s;
-  text-decoration:none;
-  color: rgba(238,231,216,.72);
-}
-.spine-item:hover{ background: rgba(238,231,216,.06); color: var(--paper); }
-.spine-item.done{ color: var(--paper); }
-.spine-item.done .num{ color: var(--teal); }
-.spine-item .num{
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--brass);
-  min-width: 30px;
-}
-.spine-item .lbl{ font-size: 12.5px; }
-.spine-foot{
-  padding: 14px 22px 0;
-  border-top: 1px solid rgba(238,231,216,.15);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: rgba(238,231,216,.55);
-}
-
-/* ============ MAIN ============ */
-.main{ padding: 26px 34px 80px; max-width: 900px; }
-@media (max-width:600px){ .main{ padding: 18px 14px 60px; } }
-
-.topbar{
-  display:flex; align-items:center; justify-content:space-between;
-  gap: 14px; margin-bottom: 26px; flex-wrap:wrap;
-}
-.topbar h1{
-  font-family: var(--font-display);
-  font-size: 22px; font-weight: 600; margin:0;
-}
-.topbar .tagline{ font-family: var(--font-mono); font-size: 11px; color: var(--ink-soft); letter-spacing:.5px; }
-.mobile-brand{ display:none; }
-@media (max-width:860px){ .mobile-brand{ display:block; } }
-
-.status-pill{
-  display:inline-flex; align-items:center; gap:6px;
-  font-family: var(--font-mono); font-size: 11px;
-  padding: 5px 10px; border-radius: 20px;
-  border: 1px solid var(--paper-line); background: var(--paper-raised);
-}
-.status-dot{ width:7px; height:7px; border-radius:50%; background: var(--red); }
-.status-pill.on .status-dot{ background: var(--green); }
-.status-pill.pending .status-dot{ background: var(--brass); }
-
-.btn{
-  font-family: var(--font-body); font-weight:600; font-size:12.5px;
-  border:1px solid var(--ink); background: var(--ink); color: var(--paper);
-  padding: 9px 16px; border-radius: var(--radius); cursor:pointer;
-  letter-spacing:.2px;
-  transition: transform .08s ease, box-shadow .15s ease;
-}
-.btn:hover{ box-shadow: var(--shadow); transform: translateY(-1px); }
-.btn:active{ transform: translateY(0); }
-.btn.ghost{ background: transparent; color: var(--ink); border-color: var(--ink-soft); }
-.btn.brass{ background: var(--brass); border-color: var(--brass-deep); color: #fff; }
-.btn.teal{ background: var(--teal); border-color: var(--teal-deep); color: #fff; }
-.btn.danger{ background: var(--red); border-color: #7d2c21; color: #fff; }
-.btn.sm{ padding: 6px 11px; font-size: 11.5px; }
-.btn:disabled{ opacity:.45; cursor:not-allowed; }
-.btn.block{ width:100%; }
-.btn.icon-btn{
-  display:inline-flex; align-items:center; justify-content:center;
-  width:30px; height:30px; padding:0; border-radius:50%;
-  background: var(--paper-raised); border:1px solid var(--paper-line); color: var(--ink-soft);
-}
-.btn.icon-btn:hover{ background:#fff; color:var(--brass-deep); border-color: var(--brass); }
-
-/* ============ CARD / SECTION ============ */
-.card{
-  background: var(--paper-raised);
-  border: 1px solid var(--paper-line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 22px;
-}
-.section-head{
-  display:flex; align-items:center; gap:12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--paper-line);
-}
-.section-head .num{
-  font-family: var(--font-mono); font-size:12px; color:#fff;
-  background: var(--brass); padding: 3px 8px; border-radius: 2px; letter-spacing:.5px;
-}
-.section-head h2{
-  font-family: var(--font-display); font-weight:600; font-size:17px; margin:0; flex:1;
-}
-.section-head .hint{ font-size:11.5px; color:var(--ink-soft); font-style:italic; }
-.section-body{ padding: 18px 20px 20px; }
-
-.field{ margin-bottom: 16px; }
-.field:last-child{ margin-bottom:0; }
-.field label{
-  display:block; font-size:11.5px; font-weight:600; text-transform:uppercase;
-  letter-spacing:.6px; color: var(--ink-soft); margin-bottom:6px;
-}
-.field label .opt{ text-transform:none; font-weight:400; font-style:italic; color:#8a7c60; letter-spacing:0; }
-.row{ display:flex; gap:14px; flex-wrap:wrap; }
-.row > .field{ flex:1; min-width: 180px; }
-
-input[type=text], input[type=date], input[type=search], select, textarea{
-  width:100%; padding: 10px 12px;
-  border:1px solid var(--paper-line); border-radius: var(--radius);
-  background: #fff; color: var(--ink);
-  outline:none;
-  transition: border-color .15s, box-shadow .15s;
-}
-input:focus, select:focus, textarea:focus{
-  border-color: var(--teal); box-shadow: 0 0 0 3px rgba(31,91,87,.12);
-}
-textarea{ resize: vertical; min-height: 56px; }
-
-.select-with-pen{ display:flex; gap:8px; align-items:center; }
-.select-with-pen select{ flex:1; }
-
-.pen-btn{
-  width:36px; height:36px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  border-radius: var(--radius); border:1px solid var(--paper-line);
-  background:#fff; cursor:pointer; color: var(--ink-soft);
-}
-.pen-btn:hover{ color: var(--brass-deep); border-color: var(--brass); }
-.pen-btn svg{ width:15px; height:15px; }
-
-/* autocomplete */
-.ac-wrap{ position:relative; }
-.ac-list{
-  position:absolute; z-index:40; top:calc(100% + 4px); left:0; right:0;
-  background:#fff; border:1px solid var(--paper-line); border-radius: var(--radius);
-  box-shadow: var(--shadow-lg); max-height: 190px; overflow-y:auto; display:none;
-}
-.ac-list.open{ display:block; }
-.ac-item{ padding: 8px 12px; cursor:pointer; font-size:13px; display:flex; justify-content:space-between; gap:8px;}
-.ac-item:hover, .ac-item.active{ background: var(--paper); }
-.ac-item .muted{ color:#9a8b6a; font-size:11px; font-family:var(--font-mono);}
-
-/* radio pills for vakta type */
-.pill-group{ display:flex; gap:8px; flex-wrap:wrap; }
-.pill{
-  padding: 8px 14px; border-radius: 20px; border:1px solid var(--paper-line);
-  background:#fff; cursor:pointer; font-size:12.5px; font-weight:600; color: var(--ink-soft);
-}
-.pill.active.first{ background: var(--teal); border-color: var(--teal-deep); color:#fff; }
-.pill.active.main{ background: var(--brass); border-color: var(--brass-deep); color:#fff; }
-
-/* tags */
-.tag-input{
-  display:flex; flex-wrap:wrap; gap:6px; padding:8px; border:1px solid var(--paper-line);
-  border-radius: var(--radius); background:#fff; align-items:center;
-}
-.tag-chip{
-  display:inline-flex; align-items:center; gap:6px;
-  background: var(--paper); border:1px solid var(--paper-line); border-radius: 14px;
-  padding: 4px 6px 4px 10px; font-size:12px; color: var(--ink);
-}
-.tag-chip button{ border:none; background:transparent; cursor:pointer; color:#8a7c60; font-size:14px; line-height:1; padding:2px;}
-.tag-chip button:hover{ color: var(--red); }
-.tag-input input{ border:none; flex:1; min-width:120px; padding:4px; box-shadow:none !important; }
-
-/* format preview */
-.format-preview{
-  font-family: var(--font-mono); font-size: 12.5px; color: var(--teal-deep);
-  background: rgba(31,91,87,.07); border:1px dashed rgba(31,91,87,.3);
-  padding: 8px 10px; border-radius: var(--radius); margin-top:8px;
-}
-
-/* vakta blocks */
-.vblock{
-  border:1px solid var(--paper-line); border-radius: var(--radius); margin-bottom:16px;
-  background:#fff;
-}
-.vblock-head{
-  display:flex; align-items:center; gap:10px; padding: 10px 14px;
-  background: var(--paper); border-bottom:1px solid var(--paper-line); cursor:pointer;
-}
-.vblock-head .idx{
-  font-family:var(--font-mono); font-weight:600; font-size:12px;
-  background:var(--ink); color:var(--paper); padding:2px 8px; border-radius:2px;
-}
-.vblock-head .title{ flex:1; font-weight:600; font-size:13px; }
-.vblock-head .chev{ transition: transform .15s; color: var(--ink-soft); }
-.vblock.collapsed .vblock-body{ display:none; }
-.vblock.collapsed .chev{ transform: rotate(-90deg); }
-.vblock-body{ padding: 16px; }
-.vblock-remove{ color:var(--red); background:none; border:none; cursor:pointer; font-size:11px; font-family:var(--font-mono);}
-
-.audio-drop{
-  border: 1.5px dashed var(--paper-line); border-radius: var(--radius);
-  padding: 16px; text-align:center; cursor:pointer; background: var(--paper);
-  transition: border-color .15s, background .15s;
-}
-.audio-drop:hover, .audio-drop.drag{ border-color: var(--brass); background: rgba(169,100,47,.06); }
-.audio-drop .fname{ font-family: var(--font-mono); font-size:12px; color: var(--teal-deep); margin-top:6px; word-break:break-all; }
-.audio-drop input{ display:none; }
-
-/* entries log / table */
-.log-toolbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
-.log-toolbar input[type=search]{ max-width:260px; }
-table.log{ width:100%; border-collapse:collapse; font-size:12.5px; }
-table.log th{
-  text-align:left; font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase;
-  letter-spacing:.5px; color: var(--ink-soft); padding: 8px 10px; border-bottom:2px solid var(--ink);
-}
-table.log td{ padding: 9px 10px; border-bottom:1px solid var(--paper-line); vertical-align:top; }
-table.log tr:hover td{ background: rgba(31,91,87,.04); }
-.tag-mini{ display:inline-block; background:var(--paper); border:1px solid var(--paper-line); border-radius:10px; padding:1px 8px; font-size:10.5px; margin:1px; }
-.badge-sync{ font-family:var(--font-mono); font-size:9.5px; padding:2px 6px; border-radius:8px; }
-.badge-sync.yes{ background: rgba(63,107,63,.15); color: var(--green); }
-.badge-sync.no{ background: rgba(169,100,47,.15); color: var(--brass-deep); }
-.empty-state{ padding: 34px 20px; text-align:center; color: var(--ink-soft); }
-.empty-state .glyph{ font-family: var(--font-display); font-size:34px; color: var(--paper-line); }
-
-/* ============ MODALS ============ */
-.overlay{
-  position:fixed; inset:0; background: rgba(23,36,43,.55);
-  display:none; align-items:flex-start; justify-content:center;
-  padding: 6vh 16px; overflow-y:auto; z-index:100;
-}
-.overlay.open{ display:flex; }
-.modal{
-  background: var(--paper-raised); border-radius: var(--radius);
-  width: 100%; max-width: 460px; box-shadow: var(--shadow-lg);
-  border: 1px solid var(--paper-line);
-}
-.modal.wide{ max-width: 620px; }
-.modal-head{
-  display:flex; align-items:center; justify-content:space-between;
-  padding: 16px 20px; border-bottom:1px solid var(--paper-line);
-}
-.modal-head h3{ font-family: var(--font-display); font-size:17px; margin:0; }
-.modal-close{ background:none; border:none; cursor:pointer; font-size:20px; color: var(--ink-soft); line-height:1; }
-.modal-body{ padding: 18px 20px; max-height:64vh; overflow-y:auto; }
-.modal-foot{ padding: 14px 20px; border-top:1px solid var(--paper-line); display:flex; gap:10px; justify-content:flex-end; }
-
-.cat-list{ margin-bottom:14px; }
-.cat-row{
-  display:flex; align-items:center; gap:8px; padding:8px 10px;
-  border:1px solid var(--paper-line); border-radius: var(--radius); margin-bottom:6px; background:#fff;
-}
-.cat-row .name{ flex:1; font-size:13px; font-weight:500; }
-.cat-row .fmt{ font-family:var(--font-mono); font-size:11px; color:var(--teal-deep); }
-.cat-row .lock{ font-size:10px; color:#9a8b6a; font-family:var(--font-mono); }
-.cat-row button.del{ border:none; background:none; color:var(--red); cursor:pointer; font-size:16px; line-height:1; }
-.cat-row button.del:disabled{ color:#c9bfa5; cursor:not-allowed; }
-.add-cat-form{ display:flex; gap:8px; flex-wrap:wrap; }
-.add-cat-form input{ flex:1; min-width:140px; }
-
-.toast-wrap{ position:fixed; bottom:22px; right:22px; z-index:200; display:flex; flex-direction:column; gap:8px; }
-.toast{
-  background: var(--ink); color: var(--paper); padding: 11px 16px; border-radius: var(--radius);
-  font-size:12.5px; box-shadow: var(--shadow-lg); max-width: 320px;
-  animation: toastin .2s ease;
-  border-left: 3px solid var(--teal);
-}
-.toast.err{ border-left-color: var(--red); }
-.toast.ok{ border-left-color: var(--green); }
-@keyframes toastin{ from{ opacity:0; transform: translateY(6px);} to{opacity:1; transform:translateY(0);} }
-
-.help-text{ font-size:12px; color: var(--ink-soft); margin-top:6px; line-height:1.5; }
-.help-text a{ color: var(--brass-deep); }
-.divider{ height:1px; background:var(--paper-line); margin: 16px 0; }
-
-.hidden{ display:none !important; }
+/* full-screen question window */
+.sheet.full{width:min(1400px,100%);height:100%;display:flex;flex-direction:column;padding:clamp(14px,2.4vh,30px) clamp(16px,2.6vw,42px);background:radial-gradient(600px 300px at 100% 0,var(--glow2),transparent),radial-gradient(500px 300px at 0 100%,var(--glow1),transparent),var(--solid);border-top:8px solid var(--c)}
+.full>*{flex:none}
+.full .grab{display:none}
+.full .pill{font-size:clamp(13px,2vh,18px);padding:8px 16px}
+.full .stakes{font-size:clamp(13px,1.9vh,17px)}
+.casebar{display:flex;align-items:center;gap:clamp(12px,1.6vw,22px);margin:clamp(8px,2vh,22px) 0 clamp(6px,1.4vh,14px)}
+.pic{font-size:clamp(34px,7vh,72px);line-height:1;width:1.6em;height:1.6em;display:grid;place-items:center;border-radius:28%;background:linear-gradient(150deg,var(--gold1),var(--gold2));box-shadow:var(--shadow),inset 0 2px 0 rgba(255,255,255,.6);flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.casebar small{display:block;font-weight:700;color:var(--soft);font-size:clamp(12px,1.8vh,16px)}
+.full .case{margin:0;font-size:clamp(22px,min(3.3vw,5vh),52px)}
+.full .qtext{font-size:clamp(17px,min(2.2vw,3.3vh),34px);line-height:1.4;margin-bottom:clamp(10px,2vh,24px)}
+.full .opts{grid-template-columns:1fr 1fr;gap:clamp(9px,1.5vh,18px)}
+.full .opt{font-size:clamp(16px,min(1.7vw,2.7vh),26px);padding:clamp(11px,2vh,24px) 16px;background:var(--glass);min-width:0;transition:transform .15s,border-color .15s}
+.full .opt:hover:not(:disabled){transform:translateY(-2px);border-color:var(--c)}
+.full .opt.right{background:var(--good-bg)}.full .opt.wrong{background:var(--bad-bg)}
+.full .opt i{width:1.9em;height:1.9em}
+.full .actions{margin-top:auto;padding-top:14px}
+.full .actions .btn{font-size:clamp(15px,2.2vh,20px);padding:clamp(11px,1.7vh,18px) 22px}
+.full .seg button{font-size:clamp(14px,2vh,18px)}
+@media(max-width:700px){.full .opts{grid-template-columns:1fr}}
+.full .clock{width:clamp(70px,12vh,116px);height:clamp(70px,12vh,116px)}
+.full .clock button{width:82%;height:82%;font-size:clamp(17px,3.2vh,30px);font-weight:800}
+.clock.hurry{background:conic-gradient(var(--bad) var(--p,100%),var(--line) 0);animation:pulse 1s infinite}
+.clock.hurry button{color:var(--bad)}
+@keyframes pulse{40%{transform:scale(1.1)}}
+.verdict{position:relative;padding-right:clamp(16px,16vw,200px)}
+.full .verdict{font-size:clamp(15px,2.3vh,21px)}
+.stamp{position:absolute;right:14px;top:50%;translate:0 -50%;font:800 clamp(14px,2.4vw,28px) var(--display);border:4px double currentColor;border-radius:10px;padding:5px 12px;rotate:-12deg;animation:slam .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slam{from{transform:scale(3);opacity:0}}
+.good .stamp{color:var(--good)}.bad .stamp{color:var(--bad)}
+@media(max-width:700px){.verdict{padding-right:16px}.stamp{position:static;display:inline-block;translate:none;margin-top:8px}}
+/* courthouse banner and round art */
+.hero{display:block;width:100%;height:auto;border-radius:24px;margin-bottom:18px;box-shadow:var(--shadow)}
+.ricon{font-size:34px;line-height:1.2}
+.rhead{min-height:124px;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 60%,#000))}
+.tile{position:relative;overflow:hidden}
+.tile:not(:disabled)::after{content:"⚖️";position:absolute;right:8px;bottom:4px;font-size:18px;opacity:.55}
+.winner .trophy{font-size:72px;animation:bob 2s ease-in-out infinite}
+.wrap:has(#setup[hidden]) .hero{display:none}
+@media(min-width:761px) and (max-height:900px){.rhead{min-height:100px;padding:8px}.ricon{font-size:26px}.tile{height:clamp(54px,8.5vh,84px)}}
+@media(max-width:760px){.rhead{min-height:0}.tile:not(:disabled)::after{font-size:11px;right:4px}}
 </style>
-</head>
-<body>
-
-<div class="shell">
-  <!-- ============ LEFT SPINE NAV ============ -->
-  <nav class="spine" id="spine">
-    <div class="spine-brand">
-      <div class="mark">Vakta</div>
-      <div class="sub">Sabha Register</div>
-    </div>
-    <div class="spine-nav" id="spineNav"></div>
-    <div class="spine-foot" id="entryCountFoot">0 entries logged</div>
-  </nav>
-
-  <!-- ============ MAIN ============ -->
-  <main class="main">
-    <div class="topbar">
-      <div>
-        <h1 class="mobile-brand" style="margin-bottom:2px;">Vakta</h1>
-        <h1 id="pageHeading">New Sabha Entry</h1>
-        <div class="tagline">Register · Drive Archive · Sheet Ledger</div>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <span class="status-pill" id="statusPill"><span class="status-dot"></span><span id="statusLabel">Not connected</span></span>
-        <button class="btn ghost sm" id="viewLogBtn">View Log</button>
-      </div>
-    </div>
-
-    <!-- ============ FORM VIEW ============ -->
-    <div id="formView">
-
-      <!-- Task 00 / 00.1 -->
-      <section class="card" id="sec-00">
-        <div class="section-head">
-          <span class="num">00</span>
-          <h2>Date &amp; Sabha</h2>
-        </div>
-        <div class="section-body">
-          <div class="row">
-            <div class="field">
-              <label for="inpDate">Date</label>
-              <input type="date" id="inpDate">
-            </div>
-            <div class="field">
-              <label for="selSabhaType">Type of Sabha</label>
-              <div class="select-with-pen">
-                <select id="selSabhaType"></select>
-                <button class="pen-btn" data-editcat="sabhaType" title="Manage sabha types">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Task 00.2 / 01-06 : Vakta blocks -->
-      <section class="card" id="sec-vaktas">
-        <div class="section-head">
-          <span class="num">00.2–06</span>
-          <h2>Vaktas</h2>
-          <span class="hint">Add one block per speaker</span>
-        </div>
-        <div class="section-body">
-          <div id="vblocksContainer"></div>
-          <button class="btn ghost block" id="addVaktaBtn">+ Add Vakta</button>
-        </div>
-      </section>
-
-      <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:8px;">
-        <button class="btn ghost" id="resetFormBtn">Clear Form</button>
-        <button class="btn teal" id="saveSessionBtn">Save Sabha Entry</button>
-      </div>
-    </div>
-
-    <!-- ============ LOG VIEW ============ -->
-    <div id="logView" class="hidden">
-      <section class="card">
-        <div class="section-head">
-          <h2>Register Log</h2>
-          <button class="btn ghost sm" id="backToFormBtn">← New Entry</button>
-        </div>
-        <div class="section-body">
-          <div class="log-toolbar">
-            <input type="search" id="logSearch" placeholder="Search name, topic, tag…">
-            <select id="logFilterSabha"><option value="">All sabha types</option></select>
-            <select id="logFilterVaktaType"><option value="">First / Main</option><option value="First Vakta">First Vakta</option><option value="Main Vakta">Main Vakta</option></select>
-          </div>
-          <div id="logTableWrap"></div>
-        </div>
-      </section>
-    </div>
-
-  </main>
-</div>
-
-<!-- ============ CATEGORY EDITOR MODAL ============ -->
-<div class="overlay" id="catOverlay">
-  <div class="modal">
-    <div class="modal-head">
-      <h3 id="catModalTitle">Manage categories</h3>
-      <button class="modal-close" data-close="catOverlay">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="cat-list" id="catList"></div>
-      <div class="divider"></div>
-      <div class="add-cat-form">
-        <input type="text" id="newCatName" placeholder="New category name">
-      </div>
-      <div id="newCatFormatWrap" class="hidden" style="margin-top:10px;">
-        <label style="display:block; font-size:11.5px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--ink-soft); margin-bottom:6px;">Name format</label>
-        <input type="text" id="newCatFormat" placeholder="e.g. P.B. {first} bhai {last}">
-        <div class="help-text">Use <code>{first}</code> and <code>{last}</code> as placeholders. Add any fixed prefix/suffix text around them — e.g. <code>P. {first} Swami</code>. Omit <code>{last}</code> entirely to skip asking for a last name for this category.</div>
-      </div>
-      <button class="btn teal sm" id="addCatBtn" style="margin-top:12px;">Add category</button>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost sm" data-close="catOverlay">Done</button>
-    </div>
+<div class="wrap">
+ <header>
+  <div class="seal" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#f6d98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v25M11 31h14M6 10h24M6 10l-4 10h8zM30 10l-4 10h8z"/><path d="M2 20a4 3 0 008 0M26 20a4 3 0 008 0"/></svg></div>
+  <div class="titles"><h1>Contract Court</h1><p class="sub">Jeopardy on the Indian Contract Act, 1872. 4 rounds, 16 real cases.</p></div>
+  <div class="tools" id="tools" hidden>
+   <button class="btn" id="undo">↩️ Undo</button><button class="btn" id="sound">Sound on</button><button class="btn" id="finish">🏆 Verdict</button><button class="btn" id="reset">🔄 New game</button>
   </div>
+ </header>
+ <svg class="hero" viewBox="0 0 1000 180" role="img" aria-label="A courthouse with pillars, a gavel and the scales of justice"><defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#101840"/><stop offset="1" stop-color="#3a2a6e"/></linearGradient></defs><rect width="1000" height="180" fill="url(#sky)"/><g fill="#fff" opacity=".5"><circle cx="5" cy="8" r="1"/><circle cx="142" cy="61" r="2"/><circle cx="279" cy="39" r="1"/><circle cx="416" cy="17" r="2"/><circle cx="553" cy="70" r="1"/><circle cx="690" cy="48" r="2"/><circle cx="827" cy="26" r="1"/><circle cx="964" cy="79" r="2"/><circle cx="111" cy="57" r="1"/><circle cx="248" cy="35" r="2"/><circle cx="385" cy="13" r="1"/><circle cx="522" cy="66" r="2"/><circle cx="659" cy="44" r="1"/><circle cx="796" cy="22" r="2"/><circle cx="933" cy="75" r="1"/><circle cx="80" cy="53" r="2"/><circle cx="217" cy="31" r="1"/><circle cx="354" cy="9" r="2"/><circle cx="491" cy="62" r="1"/><circle cx="628" cy="40" r="2"/><circle cx="765" cy="18" r="1"/><circle cx="902" cy="71" r="2"/><circle cx="49" cy="49" r="1"/><circle cx="186" cy="27" r="2"/><circle cx="323" cy="80" r="1"/><circle cx="460" cy="58" r="2"/><circle cx="597" cy="36" r="1"/><circle cx="734" cy="14" r="2"/><circle cx="871" cy="67" r="1"/><circle cx="18" cy="45" r="2"/><circle cx="155" cy="23" r="1"/><circle cx="292" cy="76" r="2"/><circle cx="429" cy="54" r="1"/><circle cx="566" cy="32" r="2"/><circle cx="703" cy="10" r="1"/><circle cx="840" cy="63" r="2"/><circle cx="977" cy="41" r="1"/><circle cx="124" cy="19" r="2"/><circle cx="261" cy="72" r="1"/><circle cx="398" cy="50" r="2"/></g>
+<g fill="#f3e6c4"><path d="M390 66L504 18L618 66z"/><rect x="398" y="62" width="212" height="10"/><rect x="420" y="78" width="16" height="66" rx="3"/><rect x="416" y="72" width="24" height="7"/><rect x="454" y="78" width="16" height="66" rx="3"/><rect x="450" y="72" width="24" height="7"/><rect x="488" y="78" width="16" height="66" rx="3"/><rect x="484" y="72" width="24" height="7"/><rect x="522" y="78" width="16" height="66" rx="3"/><rect x="518" y="72" width="24" height="7"/><rect x="556" y="78" width="16" height="66" rx="3"/><rect x="552" y="72" width="24" height="7"/><rect x="400" y="143" width="208" height="9"/><rect x="386" y="152" width="236" height="10"/><rect x="372" y="162" width="264" height="18"/></g><circle cx="504" cy="48" r="9" fill="#d4a53c"/>
+<g stroke="#f6d98a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M190 45v100M155 148h70M135 62h110M135 62l-24 48h48zM245 62l-24 48h48z"/><path d="M111 110a24 15 0 0048 0M221 110a24 15 0 0048 0"/></g>
+<g transform="translate(800 82) rotate(-35)"><rect x="-48" y="-24" width="96" height="48" rx="10" fill="#c98a45"/><rect x="-34" y="-28" width="9" height="56" rx="3" fill="#f6d98a"/><rect x="25" y="-28" width="9" height="56" rx="3" fill="#f6d98a"/><rect x="-7" y="24" width="14" height="82" rx="7" fill="#a86c32"/></g><rect x="745" y="148" width="120" height="16" rx="6" fill="#c98a45"/></svg>
+ <section id="setup" class="glass">
+  <h2>🧑‍⚖️ Call the parties</h2>
+  <div><div class="label">Number of teams</div><div class="seg" id="count"></div></div>
+  <div><div class="label">Team names</div><div class="names" id="names"></div></div>
+  <div><div class="label">Timer</div><div class="seg" id="timerSeg"></div></div>
+  <table><tr><th>Question</th><th>Correct</th><th>Wrong</th><th>Pass</th><th>Time</th></tr>
+   <tr><td>10</td><td>+10</td><td>−5</td><td>0</td><td>30s</td></tr><tr><td>50</td><td>+50</td><td>−25</td><td>0</td><td>45s</td></tr>
+   <tr><td>100</td><td>+100</td><td>−50</td><td>0</td><td>60s</td></tr><tr><td>500</td><td>+500</td><td>−250</td><td>0</td><td>90s</td></tr></table>
+  <button class="btn" id="test">🔊 Test the sound</button><button class="btn primary" id="start">🔨 Court is now in session</button>
+ </section>
+ <main id="game" hidden><div class="scores" id="scores"></div><div class="board" id="board"></div></main>
 </div>
-
-<!-- ============ SYNC MODAL ============ -->
-<div class="overlay" id="syncOverlay">
-  <div class="modal wide">
-    <div class="modal-head">
-      <h3>Apps Script Sync</h3>
-      <button class="modal-close" data-close="syncOverlay">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Apps Script Web App URL</label>
-        <input type="text" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/…/exec">
-        <div class="help-text">Vakta connects to this automatically every time you open the page, pulls in anything new from the sheet, and pushes each entry the moment you save it — no manual sync needed. Only change this if you're pointing Vakta at a different Sheet. First time? See <a href="#" id="openSetupGuide">setup guide</a> (~3 minutes, no Cloud Console needed).</div>
-      </div>
-      <div class="divider"></div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn brass" id="connectGoogleBtn">Reconnect</button>
-        <button class="btn teal" id="syncNowBtn" disabled>Pull Now</button>
-      </div>
-      <div class="help-text" id="syncStatusText" style="margin-top:10px;"></div>
-      <div id="syncLogWrap" style="margin-top:10px; font-family:var(--font-mono); font-size:11px; color:var(--ink-soft); max-height:140px; overflow-y:auto;"></div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn ghost sm" id="saveSyncCfgBtn">Save settings</button>
-      <button class="btn ghost sm" data-close="syncOverlay">Close</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast-wrap" id="toastWrap"></div>
-
+<div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
-/* ==========================================================================
-   VAKTA — Sabha Register
-   Single-file app logic. Sections:
-   1. State & persistence
-   2. Utilities (id, sanitize, format engine, toast)
-   3. Category editor (generic, reused for 4 category types)
-   4. Vakta block rendering (name autocomplete, tags, audio)
-   5. Save / session flow
-   6. Log view (list, search, filter)
-   7. Google Sync (Identity Services + Sheets + Drive)
-   ========================================================================== */
-
-// Fixed Apps Script Web App URL — entries always push/pull through this,
-// no manual entry needed. Declared with `window.` (not `const`) so the
-// separate sync <script> block below can read it too.
-window.VAKTA_DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwR4s6UcjOyqcoGp1657e-nxAeYfJO_04BfobVWybZD-bSmQDBpj3HmusL7zSj7kA9J/exec";
-
-(function(){
-"use strict";
-
-/* --------------------------------------------------------------------
-   1. STATE & PERSISTENCE
-   -------------------------------------------------------------------- */
-const STORAGE_KEY = "vakta_state_v1";
-
-function defaultState(){
-  return {
-    config: {
-      sabhaType: [
-        { id: uid(), name: "Weekly Sabha" },
-        { id: uid(), name: "Special Sabha" }
-      ],
-      vaktaCategory: [
-        { id: uid(), name: "Internal", format: "{first} bhai {last}" },
-        { id: uid(), name: "Saint", format: "P. {first} Swami" }
-      ],
-      type: [
-        { id: uid(), name: "Pravachan" }
-      ],
-      event: [
-        { id: uid(), name: "Satsang" }
-      ]
-    },
-    entries: [],       // saved vakta entries (one per speaker)
-    sync: {
-      webAppUrl: window.VAKTA_DEFAULT_WEB_APP_URL,
-      sheetUrl: "",       // discovered from the script on connect, informational only
-      driveFolderUrl: "", // discovered from the script on connect, informational only
-      lastSyncAt: null
-    }
-  };
-}
-
-let state = loadState();
-
-function loadState(){
-  try{
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    // shallow-merge to survive schema additions across versions
-    const base = defaultState();
-    const merged = {
-      config: Object.assign(base.config, parsed.config),
-      entries: parsed.entries || [],
-      sync: Object.assign(base.sync, parsed.sync)
-    };
-    if(!merged.sync.webAppUrl) merged.sync.webAppUrl = window.VAKTA_DEFAULT_WEB_APP_URL;
-    return merged;
-  }catch(e){
-    console.error("Failed to load state, resetting.", e);
-    return defaultState();
-  }
-}
-
-function saveState(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-/* --------------------------------------------------------------------
-   2. UTILITIES
-   -------------------------------------------------------------------- */
-function uid(){
-  return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-}
-
-function sanitizeForFile(s){
-  return String(s || "")
-    .replace(/[\\/:*?"<>|]/g, "")
-    .trim()
-    .replace(/\s+/g, "_");
-}
-
-function escapeHtml(s){
-  return String(s == null ? "" : s)
-    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
-
-/** Does a format template ask for a last name? */
-function formatHasLast(template){
-  return /\{last\}/i.test(template || "");
-}
-
-/** Apply a category's name-format template to first/last name. */
-function applyFormat(template, first, last){
-  if(!template) return [first, last].filter(Boolean).join(" ");
-  let out = template.replace(/\{first\}/gi, (first || "").trim());
-  out = out.replace(/\{last\}/gi, (last || "").trim());
-  out = out.replace(/[ \t]+/g, " ").replace(/\s+([,.])/g, "$1").trim();
-  return out;
-}
-
-/** Build the audio filename per Note 2: date_vaktaName_topic.ext (topic omitted if blank). */
-function buildAudioFilename(entry, ext){
-  const parts = [entry.date, entry.formattedName];
-  if(entry.topic) parts.push(entry.topic);
-  const base = parts.filter(Boolean).map(sanitizeForFile).join("_");
-  return base + "." + (ext || "mp3");
-}
-
-function fmtDateLabel(iso){
-  if(!iso) return "";
-  const d = new Date(iso + "T00:00:00");
-  if(isNaN(d)) return iso;
-  return d.toLocaleDateString(undefined, { year:"numeric", month:"short", day:"2-digit" });
-}
-
-function toast(msg, kind){
-  const wrap = document.getElementById("toastWrap");
-  const el = document.createElement("div");
-  el.className = "toast" + (kind ? " " + kind : "");
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(()=>{ el.style.opacity = "0"; el.style.transition="opacity .3s"; setTimeout(()=>el.remove(), 300); }, 3600);
-}
-
-function openOverlay(id){ document.getElementById(id).classList.add("open"); }
-function closeOverlay(id){ document.getElementById(id).classList.remove("open"); }
-
-document.addEventListener("click", (e)=>{
-  const closeAttr = e.target.getAttribute && e.target.getAttribute("data-close");
-  if(closeAttr) closeOverlay(closeAttr);
-  if(e.target.classList && e.target.classList.contains("overlay")) e.target.classList.remove("open");
-});
-
-/* --------------------------------------------------------------------
-   3. CATEGORY EDITOR (generic — sabhaType / vaktaCategory / type / event)
-   -------------------------------------------------------------------- */
-const CATEGORY_LABELS = {
-  sabhaType: "Sabha types",
-  vaktaCategory: "Vakta categories",
-  type: "Types",
-  event: "Events"
-};
-
-let activeCatEditor = null; // which config list is currently open in the modal
-
-/** Returns true if a category id is referenced by at least one saved entry. */
-function categoryInUse(kind, catId){
-  const fieldMap = {
-    sabhaType: "sabhaTypeId",
-    vaktaCategory: "vaktaCategoryId",
-    type: "typeId",
-    event: "eventId"
-  };
-  const field = fieldMap[kind];
-  return state.entries.some(e => e[field] === catId);
-}
-
-function openCategoryEditor(kind){
-  activeCatEditor = kind;
-  document.getElementById("catModalTitle").textContent = "Manage " + CATEGORY_LABELS[kind].toLowerCase();
-  document.getElementById("newCatFormatWrap").classList.toggle("hidden", kind !== "vaktaCategory");
-  document.getElementById("newCatName").value = "";
-  document.getElementById("newCatFormat").value = "";
-  renderCatList();
-  openOverlay("catOverlay");
-}
-
-function renderCatList(){
-  const list = state.config[activeCatEditor];
-  const wrap = document.getElementById("catList");
-  if(!list.length){
-    wrap.innerHTML = '<div class="help-text">No categories yet — add the first one below.</div>';
-    return;
-  }
-  wrap.innerHTML = list.map(item => {
-    const inUse = categoryInUse(activeCatEditor, item.id);
-    const fmt = activeCatEditor === "vaktaCategory" && item.format ? `<div class="fmt">${escapeHtml(item.format)}</div>` : "";
-    return `<div class="cat-row" data-id="${item.id}">
-      <div style="flex:1;">
-        <div class="name">${escapeHtml(item.name)}</div>
-        ${fmt}
-        ${inUse ? '<div class="lock">● in use — can\'t delete</div>' : ''}
-      </div>
-      <button class="del" data-delcat="${item.id}" ${inUse ? "disabled" : ""} title="${inUse ? "Category has entries and can't be deleted" : "Delete"}">&times;</button>
-    </div>`;
-  }).join("");
-}
-
-document.getElementById("catList").addEventListener("click", (e)=>{
-  const id = e.target.getAttribute && e.target.getAttribute("data-delcat");
-  if(!id) return;
-  const list = state.config[activeCatEditor];
-  const idx = list.findIndex(x => x.id === id);
-  if(idx === -1) return;
-  if(categoryInUse(activeCatEditor, id)){
-    toast("That category has entries and can't be deleted.", "err");
-    return;
-  }
-  list.splice(idx, 1);
-  saveState();
-  renderCatList();
-  refreshAllCategorySelects();
-  toast("Category removed.");
-});
-
-document.getElementById("addCatBtn").addEventListener("click", ()=>{
-  const nameInput = document.getElementById("newCatName");
-  const fmtInput = document.getElementById("newCatFormat");
-  const name = nameInput.value.trim();
-  if(!name){ toast("Enter a category name first.", "err"); return; }
-  const list = state.config[activeCatEditor];
-  if(list.some(x => x.name.toLowerCase() === name.toLowerCase())){
-    toast("That category already exists.", "err");
-    return;
-  }
-  const item = { id: uid(), name };
-  if(activeCatEditor === "vaktaCategory"){
-    item.format = fmtInput.value.trim() || "{first} {last}";
-  }
-  list.push(item);
-  saveState();
-  nameInput.value = "";
-  fmtInput.value = "";
-  renderCatList();
-  refreshAllCategorySelects();
-  toast("Category added.");
-});
-
-document.querySelectorAll("[data-editcat]").forEach(btn=>{
-  btn.addEventListener("click", ()=> openCategoryEditor(btn.getAttribute("data-editcat")));
-});
-
-/** Populate a <select> from a config list, keeping current selection where possible. */
-function populateSelect(selectEl, kind, placeholder){
-  const list = state.config[kind];
-  const current = selectEl.value;
-  selectEl.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : "") +
-    list.map(x => `<option value="${x.id}">${escapeHtml(x.name)}</option>`).join("");
-  if(list.some(x => x.id === current)) selectEl.value = current;
-}
-
-function refreshAllCategorySelects(){
-  populateSelect(document.getElementById("selSabhaType"), "sabhaType");
-  populateSelect(document.getElementById("logFilterSabha"), "sabhaType", "All sabha types");
-  document.querySelectorAll(".vb-category").forEach(sel => populateSelect(sel, "vaktaCategory"));
-  document.querySelectorAll(".vb-type").forEach(sel => populateSelect(sel, "type", "— none —"));
-  document.querySelectorAll(".vb-event").forEach(sel => populateSelect(sel, "event", "— none —"));
-}
-
-/* --------------------------------------------------------------------
-   4. VAKTA BLOCKS
-   -------------------------------------------------------------------- */
-let vblocks = []; // { blockId, vaktaType, audioFile, audioObjectUrl }
-let vblockCounter = 0;
-
-function newVblock(vaktaType){
-  vblockCounter++;
-  return { blockId: uid(), seq: vblockCounter, vaktaType: vaktaType || "First Vakta", audioFile: null };
-}
-
-/* NOTE: addVblock/removeVblock only ever touch the DOM node for the block
-   being added or removed. A full innerHTML re-render on every add/remove
-   would wipe out anything already typed into the OTHER blocks — since
-   first/last name, topic, and tags live in the DOM (and b.tags) rather
-   than being synced back into the block object on every keystroke. */
-function addVblock(vaktaType){
-  const block = newVblock(vaktaType);
-  vblocks.push(block);
-  const container = document.getElementById("vblocksContainer");
-  if(vblocks.length === 1) container.innerHTML = ""; // clear the empty-state placeholder
-  const holder = document.createElement("div");
-  holder.innerHTML = vblockTemplate(block).trim();
-  container.appendChild(holder.firstElementChild);
-  wireVblock(block);
-}
-
-function removeVblock(blockId){
-  vblocks = vblocks.filter(b => b.blockId !== blockId);
-  const el = document.querySelector(`.vblock[data-block="${blockId}"]`);
-  if(el) el.remove();
-  if(!vblocks.length) renderEmptyVblocks();
-}
-
-function renderEmptyVblocks(){
-  document.getElementById("vblocksContainer").innerHTML = '<div class="help-text" style="margin-bottom:12px;">No vaktas added yet. Click "Add Vakta" below — you can add several First and Main vaktas for the same date.</div>';
-}
-
-function vblockTemplate(b){
-  return `
-  <div class="vblock" data-block="${b.blockId}">
-    <div class="vblock-head" data-toggle="${b.blockId}">
-      <span class="idx">${String(b.seq).padStart(2,"0")}</span>
-      <span class="title">${b.vaktaType} <span style="color:var(--ink-soft); font-weight:400;" class="vb-title-name"></span></span>
-      <button class="vblock-remove" data-remove="${b.blockId}">Remove</button>
-      <span class="chev">▾</span>
-    </div>
-    <div class="vblock-body">
-
-      <div class="field">
-        <label>00.2 · Type of Vakta</label>
-        <div class="pill-group">
-          <div class="pill ${b.vaktaType==='First Vakta'?'active first':''}" data-vtype="First Vakta">First Vakta</div>
-          <div class="pill ${b.vaktaType==='Main Vakta'?'active main':''}" data-vtype="Main Vakta">Main Vakta</div>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>01 · Category of Vakta</label>
-        <div class="select-with-pen">
-          <select class="vb-category"></select>
-          <button class="pen-btn" data-editcat="vaktaCategory" title="Manage vakta categories">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="field ac-wrap">
-          <label>02 · First Name</label>
-          <input type="text" class="vb-first" autocomplete="off" placeholder="Start typing…">
-          <div class="ac-list"></div>
-        </div>
-        <div class="field ac-wrap vb-last-field">
-          <label>02 · Last Name <span class="opt">(optional)</span></label>
-          <input type="text" class="vb-last" autocomplete="off" placeholder="Start typing…">
-          <div class="ac-list"></div>
-        </div>
-      </div>
-      <div class="format-preview vb-preview hidden"></div>
-
-      <div class="field">
-        <label>03 · Topic <span class="opt">(optional)</span></label>
-        <input type="text" class="vb-topic" placeholder="Talk topic">
-      </div>
-
-      <div class="row">
-        <div class="field">
-          <label>04 · Type <span class="opt">(optional)</span></label>
-          <div class="select-with-pen">
-            <select class="vb-type"></select>
-            <button class="pen-btn" data-editcat="type" title="Manage types">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="field">
-          <label>05 · Event <span class="opt">(optional)</span></label>
-          <div class="select-with-pen">
-            <select class="vb-event"></select>
-            <button class="pen-btn" data-editcat="event" title="Manage events">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="field ac-wrap">
-        <label>06 · Description Tags <span class="opt">(optional)</span></label>
-        <div class="tag-input vb-tag-input">
-          <input type="text" class="vb-tag-entry" placeholder="Type a tag, press Enter…">
-        </div>
-        <div class="ac-list vb-tag-ac"></div>
-      </div>
-
-      <div class="field">
-        <label>Audio file</label>
-        <div class="audio-drop vb-audio-drop">
-          <div>🎙 Drop audio file here, or click to choose</div>
-          <div class="fname vb-audio-fname"></div>
-          <input type="file" class="vb-audio-input" accept="audio/*">
-        </div>
-      </div>
-
-    </div>
-  </div>`;
-}
-
-function wireVblock(b){
-  const root = document.querySelector(`.vblock[data-block="${b.blockId}"]`);
-  if(!root) return;
-
-  root.querySelector(`[data-toggle="${b.blockId}"]`).addEventListener("click", (e)=>{
-    if(e.target.closest("[data-remove]")) return;
-    root.classList.toggle("collapsed");
-  });
-  root.querySelector(`[data-remove="${b.blockId}"]`).addEventListener("click", (e)=>{
-    e.stopPropagation();
-    removeVblock(b.blockId);
-  });
-
-  // vakta type pills
-  root.querySelectorAll("[data-vtype]").forEach(p=>{
-    p.addEventListener("click", ()=>{
-      b.vaktaType = p.getAttribute("data-vtype");
-      root.querySelectorAll("[data-vtype]").forEach(x=>x.classList.remove("active","first","main"));
-      p.classList.add("active", b.vaktaType === "First Vakta" ? "first" : "main");
-      root.querySelector(".title").firstChild.textContent = b.vaktaType + " ";
-    });
-  });
-
-  root.querySelectorAll("[data-editcat]").forEach(btn=>{
-    btn.addEventListener("click", ()=> openCategoryEditor(btn.getAttribute("data-editcat")));
-  });
-
-  const catSel = root.querySelector(".vb-category");
-  const typeSel = root.querySelector(".vb-type");
-  const eventSel = root.querySelector(".vb-event");
-  populateSelect(catSel, "vaktaCategory");
-  populateSelect(typeSel, "type", "— none —");
-  populateSelect(eventSel, "event", "— none —");
-
-  const firstInp = root.querySelector(".vb-first");
-  const lastInp = root.querySelector(".vb-last");
-  const lastField = root.querySelector(".vb-last-field");
-  const preview = root.querySelector(".vb-preview");
-
-  function currentCategory(){
-    return state.config.vaktaCategory.find(c => c.id === catSel.value);
-  }
-
-  function updateFormatUI(){
-    const cat = currentCategory();
-    if(!cat){ preview.classList.add("hidden"); lastField.style.display=""; return; }
-    const needsLast = formatHasLast(cat.format);
-    lastField.style.display = needsLast ? "" : "none";
-    if(!needsLast) lastInp.value = "";
-    const display = applyFormat(cat.format, firstInp.value || "…", needsLast ? (lastInp.value || "…") : "");
-    preview.textContent = "Will be stored as: " + display;
-    preview.classList.toggle("hidden", !firstInp.value);
-    root.querySelector(".vb-title-name").textContent = firstInp.value ? "— " + applyFormat(cat.format, firstInp.value, lastInp.value) : "";
-  }
-
-  catSel.addEventListener("change", updateFormatUI);
-  firstInp.addEventListener("input", updateFormatUI);
-  lastInp.addEventListener("input", updateFormatUI);
-  updateFormatUI();
-
-  // name autocomplete, scoped to the selected vakta category
-  wireNameAutocomplete(firstInp, root.querySelector(".vb-first").parentElement.querySelector(".ac-list"), "first", catSel);
-  wireNameAutocomplete(lastInp, root.querySelector(".vb-last").parentElement.querySelector(".ac-list"), "last", catSel);
-
-  // tags
-  wireTagInput(root, b);
-
-  // audio
-  wireAudioDrop(root, b);
-}
-
-/** Autocomplete for first/last name, scoped to entries sharing the selected vakta category. */
-function wireNameAutocomplete(input, listEl, field, catSel){
-  function suggestions(q){
-    if(!q) return [];
-    const catId = catSel.value;
-    const seen = new Set();
-    const out = [];
-    state.entries.forEach(e=>{
-      if(catId && e.vaktaCategoryId !== catId) return;
-      const val = field === "first" ? e.firstName : e.lastName;
-      if(!val) return;
-      if(val.toLowerCase().startsWith(q.toLowerCase()) && !seen.has(val.toLowerCase())){
-        seen.add(val.toLowerCase());
-        out.push(val);
-      }
-    });
-    return out.slice(0, 8);
-  }
-  input.addEventListener("input", ()=>{
-    const opts = suggestions(input.value.trim());
-    if(!opts.length){ listEl.classList.remove("open"); return; }
-    listEl.innerHTML = opts.map(o => `<div class="ac-item" data-val="${escapeHtml(o)}">${escapeHtml(o)}</div>`).join("");
-    listEl.classList.add("open");
-  });
-  input.addEventListener("blur", ()=> setTimeout(()=>listEl.classList.remove("open"), 150));
-  listEl.addEventListener("mousedown", (e)=>{
-    const val = e.target.getAttribute && e.target.getAttribute("data-val");
-    if(val == null) return;
-    input.value = val;
-    input.dispatchEvent(new Event("input"));
-    listEl.classList.remove("open");
-  });
-}
-
-function wireTagInput(root, b){
-  b.tags = b.tags || [];
-  const wrap = root.querySelector(".vb-tag-input");
-  const entry = wrap.querySelector(".vb-tag-entry");
-  const acList = root.querySelector(".vb-tag-ac");
-
-  function renderTags(){
-    wrap.querySelectorAll(".tag-chip").forEach(c=>c.remove());
-    b.tags.forEach((t, i)=>{
-      const chip = document.createElement("span");
-      chip.className = "tag-chip";
-      chip.innerHTML = `${escapeHtml(t)} <button data-i="${i}">&times;</button>`;
-      wrap.insertBefore(chip, entry);
-    });
-  }
-  wrap.addEventListener("click", (e)=>{
-    const i = e.target.getAttribute && e.target.getAttribute("data-i");
-    if(i == null) return;
-    b.tags.splice(Number(i), 1);
-    renderTags();
-  });
-
-  function allKnownTags(){
-    const set = new Set();
-    state.entries.forEach(e => (e.tags||[]).forEach(t => set.add(t)));
-    return Array.from(set);
-  }
-
-  function commitTag(raw){
-    const t = raw.trim();
-    if(!t) return;
-    if(!b.tags.some(x => x.toLowerCase() === t.toLowerCase())) b.tags.push(t);
-    entry.value = "";
-    acList.classList.remove("open");
-    renderTags();
-  }
-
-  entry.addEventListener("keydown", (e)=>{
-    if(e.key === "Enter" || e.key === ","){
-      e.preventDefault();
-      commitTag(entry.value);
-    }else if(e.key === "Backspace" && !entry.value && b.tags.length){
-      b.tags.pop();
-      renderTags();
-    }
-  });
-  entry.addEventListener("input", ()=>{
-    const q = entry.value.trim().toLowerCase();
-    if(!q){ acList.classList.remove("open"); return; }
-    const opts = allKnownTags().filter(t => t.toLowerCase().startsWith(q) && !b.tags.includes(t)).slice(0,8);
-    if(!opts.length){ acList.classList.remove("open"); return; }
-    acList.innerHTML = opts.map(o => `<div class="ac-item" data-val="${escapeHtml(o)}">${escapeHtml(o)}</div>`).join("");
-    acList.classList.add("open");
-  });
-  entry.addEventListener("blur", ()=> setTimeout(()=>acList.classList.remove("open"), 150));
-  acList.addEventListener("mousedown", (e)=>{
-    const val = e.target.getAttribute && e.target.getAttribute("data-val");
-    if(val == null) return;
-    commitTag(val);
-  });
-
-  renderTags();
-}
-
-function wireAudioDrop(root, b){
-  const drop = root.querySelector(".vb-audio-drop");
-  const fileInput = root.querySelector(".vb-audio-input");
-  const fnameEl = root.querySelector(".vb-audio-fname");
-
-  drop.addEventListener("click", ()=> fileInput.click());
-  fileInput.addEventListener("change", ()=>{
-    if(fileInput.files[0]) setAudio(fileInput.files[0]);
-  });
-  ["dragover","dragenter"].forEach(evt=> drop.addEventListener(evt, (e)=>{ e.preventDefault(); drop.classList.add("drag"); }));
-  ["dragleave","drop"].forEach(evt=> drop.addEventListener(evt, (e)=>{ e.preventDefault(); drop.classList.remove("drag"); }));
-  drop.addEventListener("drop", (e)=>{
-    const f = e.dataTransfer.files[0];
-    if(f) setAudio(f);
-  });
-  function setAudio(f){
-    b.audioFile = f;
-    fnameEl.textContent = f.name + "  (" + Math.round(f.size/1024) + " KB)";
-  }
-}
-
-document.getElementById("addVaktaBtn").addEventListener("click", ()=> addVblock());
-
-/* --------------------------------------------------------------------
-   5. SAVE / SESSION FLOW
-   -------------------------------------------------------------------- */
-document.getElementById("resetFormBtn").addEventListener("click", resetForm);
-
-function resetForm(){
-  vblocks = [];
-  vblockCounter = 0;
-  renderEmptyVblocks();
-  toast("Form cleared.");
-}
-
-document.getElementById("saveSessionBtn").addEventListener("click", saveSession);
-
-async function saveSession(){
-  const date = document.getElementById("inpDate").value;
-  const sabhaTypeId = document.getElementById("selSabhaType").value;
-
-  if(!date){ toast("Please pick a date.", "err"); return; }
-  if(!sabhaTypeId){ toast("Please select a sabha type.", "err"); return; }
-  if(!vblocks.length){ toast("Add at least one vakta.", "err"); return; }
-
-  if(!window.__vaktaConnected){
-    toast("Not connected to Apps Script — entries can't be saved until sync connects. Open ⇅ Sync to retry.", "err");
-    return;
-  }
-
-  const prepared = [];
-  for(const b of vblocks){
-    const root = document.querySelector(`.vblock[data-block="${b.blockId}"]`);
-    const catSel = root.querySelector(".vb-category");
-    const catId = catSel.value;
-    const cat = state.config.vaktaCategory.find(c => c.id === catId);
-    const first = root.querySelector(".vb-first").value.trim();
-    const needsLast = cat ? formatHasLast(cat.format) : true;
-    const last = needsLast ? root.querySelector(".vb-last").value.trim() : "";
-
-    if(!catId){ toast("Every vakta needs a category (block " + b.seq + ").", "err"); return; }
-    if(!first){ toast("Every vakta needs a first name (block " + b.seq + ").", "err"); return; }
-    if(!b.audioFile){ toast("Please attach an audio file for every vakta (block " + b.seq + ").", "err"); return; }
-
-    const formattedName = applyFormat(cat.format, first, last);
-    const typeSel = root.querySelector(".vb-type");
-    const eventSel = root.querySelector(".vb-event");
-    const topic = root.querySelector(".vb-topic").value.trim();
-    const ext = (b.audioFile.name.split(".").pop() || "mp3").toLowerCase();
-
-    const entry = {
-      id: uid(),
-      date,
-      sabhaTypeId,
-      sabhaTypeName: state.config.sabhaType.find(x=>x.id===sabhaTypeId)?.name || "",
-      vaktaType: b.vaktaType,
-      vaktaCategoryId: catId,
-      vaktaCategoryName: cat.name,
-      firstName: first,
-      lastName: last,
-      formattedName,
-      topic,
-      typeId: typeSel.value || null,
-      typeName: typeSel.value ? state.config.type.find(x=>x.id===typeSel.value)?.name : "",
-      eventId: eventSel.value || null,
-      eventName: eventSel.value ? state.config.event.find(x=>x.id===eventSel.value)?.name : "",
-      tags: (b.tags || []).slice(),
-      audioFileName: buildAudioFilename({date, formattedName, topic}, ext),
-      audioSizeKB: Math.round(b.audioFile.size/1024),
-      driveFileId: null,
-      synced: false,
-      createdAt: new Date().toISOString()
-    };
-    prepared.push({ blockId: b.blockId, entry, file: b.audioFile });
-  }
-
-  // All blocks validated — now push each straight to the sheet. An entry
-  // only ever enters local state/localStorage once the sheet confirms it;
-  // nothing is kept as an unsynced "pending" entry.
-  const saveBtn = document.getElementById("saveSessionBtn");
-  saveBtn.disabled = true;
-  const saveBtnLabel = saveBtn.textContent;
-  saveBtn.textContent = "Saving…";
-
-  let savedCount = 0;
-  for(const item of prepared){
-    try{
-      const res = await window.__vaktaPushEntry(item.entry, item.file);
-      item.entry.driveFileId = res.driveFileId || null;
-      item.entry.synced = true;
-      state.entries.push(item.entry);
-      removeVblock(item.blockId);
-      savedCount++;
-    }catch(err){
-      toast(`Couldn't save ${item.entry.formattedName}: ${err.message}. Remaining entries were left in the form — check your connection and try again.`, "err");
-      break;
-    }
-  }
-
-  saveBtn.disabled = false;
-  saveBtn.textContent = saveBtnLabel;
-
-  if(savedCount){
-    saveState();
-    toast(`Saved ${savedCount} vakta ${savedCount===1?'entry':'entries'} for ${fmtDateLabel(date)} to the sheet.`, "ok");
-    renderSpine();
-    renderLog();
-  }
-}
-
-// audio Files can't be serialized to localStorage; keep in memory keyed by entry id for this session
-const pendingAudioFiles = {};
-
-/* --------------------------------------------------------------------
-   6. LOG VIEW
-   -------------------------------------------------------------------- */
-document.getElementById("viewLogBtn").addEventListener("click", ()=>{
-  document.getElementById("formView").classList.add("hidden");
-  document.getElementById("logView").classList.remove("hidden");
-  renderLog();
-});
-document.getElementById("backToFormBtn").addEventListener("click", ()=>{
-  document.getElementById("logView").classList.add("hidden");
-  document.getElementById("formView").classList.remove("hidden");
-});
-document.getElementById("logSearch").addEventListener("input", renderLog);
-document.getElementById("logFilterSabha").addEventListener("change", renderLog);
-document.getElementById("logFilterVaktaType").addEventListener("change", renderLog);
-
-function renderLog(){
-  const q = document.getElementById("logSearch").value.trim().toLowerCase();
-  const sabhaF = document.getElementById("logFilterSabha").value;
-  const vtF = document.getElementById("logFilterVaktaType").value;
-
-  let rows = state.entries.slice().sort((a,b)=> (b.date+b.createdAt).localeCompare(a.date+a.createdAt));
-  if(sabhaF) rows = rows.filter(r => r.sabhaTypeId === sabhaF);
-  if(vtF) rows = rows.filter(r => r.vaktaType === vtF);
-  if(q){
-    rows = rows.filter(r =>
-      r.formattedName.toLowerCase().includes(q) ||
-      (r.topic||"").toLowerCase().includes(q) ||
-      (r.tags||[]).some(t=>t.toLowerCase().includes(q)) ||
-      r.vaktaCategoryName.toLowerCase().includes(q)
-    );
-  }
-
-  const wrap = document.getElementById("logTableWrap");
-  if(!rows.length){
-    wrap.innerHTML = `<div class="empty-state"><div class="glyph">—</div>No entries match yet.</div>`;
-    return;
-  }
-  wrap.innerHTML = `<table class="log">
-    <thead><tr>
-      <th>Date</th><th>Sabha</th><th>Vakta</th><th>Category</th><th>Name</th><th>Topic</th><th>Type / Event</th><th>Tags</th><th>Audio</th><th>Synced</th>
-    </tr></thead>
-    <tbody>
-      ${rows.map(r => `<tr>
-        <td>${fmtDateLabel(r.date)}</td>
-        <td>${escapeHtml(r.sabhaTypeName)}</td>
-        <td>${r.vaktaType === "First Vakta" ? "First" : "Main"}</td>
-        <td>${escapeHtml(r.vaktaCategoryName)}</td>
-        <td><strong>${escapeHtml(r.formattedName)}</strong></td>
-        <td>${escapeHtml(r.topic || "—")}</td>
-        <td>${[r.typeName, r.eventName].filter(Boolean).map(escapeHtml).join(" / ") || "—"}</td>
-        <td>${(r.tags||[]).map(t=>`<span class="tag-mini">${escapeHtml(t)}</span>`).join("") || "—"}</td>
-        <td>${escapeHtml(r.audioFileName)}</td>
-        <td><span class="badge-sync ${r.synced?'yes':'no'}">${r.synced?'✓ synced':'pending'}</span></td>
-      </tr>`).join("")}
-    </tbody>
-  </table>`;
-}
-
-/* --------------------------------------------------------------------
-   SPINE NAV
-   -------------------------------------------------------------------- */
-const SPINE_ITEMS = [
-  {n:"00", l:"Date & Sabha", target:"sec-00"},
-  {n:"00.1", l:"Sabha Type", target:"sec-00"},
-  {n:"00.2", l:"Vakta Type", target:"sec-vaktas"},
-  {n:"01", l:"Category", target:"sec-vaktas"},
-  {n:"02", l:"Name", target:"sec-vaktas"},
-  {n:"03", l:"Topic", target:"sec-vaktas"},
-  {n:"04", l:"Type", target:"sec-vaktas"},
-  {n:"05", l:"Event", target:"sec-vaktas"},
-  {n:"06", l:"Tags", target:"sec-vaktas"}
+const ROUNDS=["Order! Order!","Objection, My Lord!","Case Dismissed!","Take Into Custody"],ICONS=["🔨","✋","📜","🔐"],PICS=["📨","🐎","🏫","🏪","🕯️","🍀","🚢","💷","🎭","🧳","📚","🧺","🧥","🐴","💍","🏦"],VALUES=[10,50,100,500],TIMES=[30,45,60,90];
+/* case, question, options, correct index, section, reason */
+const Q=[
+["Harvey v Facey (1893)","Harvey telegraphed Facey: “Will you sell us Bumper Hall Pen? Telegraph lowest cash price.” Facey replied only with the lowest price, £900, and Harvey wired that he agreed to buy. Facey's reply was:",["A specific offer","A statement of price, not an offer","A counter-offer","An acceptance"],1,"Section 2(a): Proposal","Stating a price only gives information. It shows no willingness to be bound."],
+["Felthouse v Bindley (1862)","An uncle offered to buy his nephew's horse, writing that if he heard nothing, he would consider it his. The nephew never replied, but told his auctioneer to keep the horse out of a sale. The auctioneer sold it by mistake, and the uncle sued him. Was the horse the uncle's?",["Yes, as the nephew had mentally accepted","Yes, as the uncle had waived the need for a reply","No, as acceptance was never communicated to the uncle","No, as offers between relatives lack legal intention"],2,"Sections 2(b) and 7: Acceptance","Silence or a private intention is not acceptance. It must be communicated."],
+["Powell v Lee (1908)","School managers voted to appoint Powell as headmaster but authorised nobody to tell him. One manager informed him anyway. The managers then reconsidered and chose someone else. What was the result?",["Contract formed when the vote was passed","Contract formed, as Powell learnt of the decision","Contract voidable at Powell's option","No contract, as there was no authorised communication of acceptance"],3,"Section 4: Communication","Acceptance must be communicated by the acceptor or someone with authority."],
+["Durga Prasad v Baldeo (1880)","Durga Prasad spent money building shops in a market at the Collector's request. Shopkeepers who later occupied them promised him commission on goods sold there. When he sued for it, why did he fail?",["Past acts can never be consideration in India","The commission was not adequate compared with his spending","He built at a third party's desire, not the promisors' desire","Consideration cannot involve any person other than promisor and promisee"],2,"Section 2(d): Consideration","The act must be done at the desire of the promisor."],
+["Ranganayakamma v Alwar Setti (1889)","A 13-year-old widow was pressured to adopt a boy: relatives of the boy would not let her husband's body be removed for cremation until she agreed. Which essential of a valid contract does this pressure attack?",["Free consent, through coercion","Certainty of terms","Possibility of performance","Consideration"],0,"Section 15: Coercion","Consent obtained through such pressure is not free."],
+["Guthing v Lynn (1831)","A man bought a horse and promised to pay £5 more “if the horse was lucky to him.” The seller later tried to enforce this extra promise. Why did it fail?",["It restrained trade (Sec 27)","Its meaning was uncertain (Sec 29)","It restrained legal proceedings (Sec 28)","It was impossible from the start (Sec 56)"],1,"Section 29: Uncertainty","Nobody can say with certainty what “lucky” means."],
+["Raffles v Wichelhaus (1864)","A buyer agreed to purchase cotton arriving from Bombay on the ship “Peerless.” Two ships had that name, sailing months apart. The buyer meant one and the seller meant the other. Which essential was mainly defeated?",["Lawful object","Intention to create legal relations","Free and genuine consent, due to mistake","Possibility of performance"],2,"Sections 13 and 20: Consent and mistake","The parties did not agree on the same thing in the same sense."],
+["Leslie v Sheill (1914)","A minor lied about being an adult and obtained a loan of £400 from moneylenders. They sued to get an equivalent sum back. Applying the rules on minors from your slides, which is correct?",["He must repay, as his lie stops him from pleading minority","The loan is voidable, so the lender may choose to enforce it","He must repay once he ratifies the loan on turning adult","The lender cannot enforce repayment, and the lie creates no estoppel"],3,"Section 11: Competency","A minor's agreement is void, cannot be ratified, and estoppel does not bind the minor."],
+["Taylor v Caldwell (1863)","Taylor hired the Surrey Gardens Music Hall for four concerts. Before the first one, the hall burnt down without either side's fault. The contract ended by:",["Breach","Novation","Remission","Impossibility of performance"],3,"Section 56: Impossibility","The hall was essential to performance, so its destruction ended the contract."],
+["Hochster v De La Tour (1853)","In April, De La Tour hired Hochster as a travel courier from 1 June. On 11 May, he said he no longer wanted him. Hochster sued before June. His suit was:",["Premature, as performance was not yet due","Valid, because this was anticipatory breach","Valid, because this was actual breach on the due date","Invalid, as no work had been done"],1,"Section 39: Anticipatory breach","A clear refusal before the due date allows the other party to sue at once."],
+["Planche v Colburn (1831)","An author was to be paid £100 for a book in a publisher's series. After he had done research and written part of it, the publisher dropped the series. He recovered payment for work done. This remedy is:",["Quantum meruit","Specific performance","Liquidated damages","Injunction"],0,"Remedy: Quantum meruit","It means “as much as he has earned.”"],
+["Victoria Laundry v Newman Industries (1949)","A laundry bought a large boiler, and the seller knew it was wanted for immediate use. Delivery was months late. The laundry claimed (i) ordinary lost business profits and (ii) profits from especially lucrative dyeing contracts that the seller knew nothing about. What could it recover?",["Both, as both losses followed from the delay","Neither, as lost profits are always too remote","Ordinary lost profits, but not the special lucrative contract profits","The special contract profits only, as they were the larger actual loss"],2,"Section 73: Damages","Ordinary loss is recoverable. Special loss needs the other party's knowledge."],
+["Ultzen v Nicols (1894)","A waiter took a diner's coat, without being asked, and hung it on a hook behind him. The coat was stolen during the meal. The restaurant owner was liable as:",["Bailee","Pawnee","Surety","Indemnifier"],0,"Sections 148 and 151: Bailment","By taking charge of the coat, the restaurant had to take reasonable care of it."],
+["Great Northern Railway v Swaffield (1874)","A horse sent by rail arrived at night with nobody to collect it. The railway placed it with a stable keeper and later claimed the charges from the owner. It succeeded on the principle of:",["Agency by ratification","Agency by holding out","Express agency","Agency of necessity"],3,"Section 189: Agency in emergency","An emergency allowed reasonable steps to protect the owner's property."],
+["Lallan Prasad v Rahmat Ali (1967)","A lender advanced money against pledged goods. He sued for repayment but was unable to produce and return those goods. What follows?",["He gets the full debt, as a pawnee may sue on it","He cannot recover the debt while unable to return the goods","He gets the debt, and the borrower loses ownership of the goods","He gets only the interest, while the principal is automatically cancelled"],1,"Sections 172 to 176: Pledge","A pawnee who sues for the debt must be able to return the pledged goods."],
+["State Bank of Saurashtra v Chitranjan Raja (1980)","A bank loan was secured by a personal guarantee and pledged goods. The goods were lost through the bank's negligence. Apply the rule to these assumed figures: debt ₹10 lakh, value of lost goods ₹4 lakh, no consent from the surety. What is the surety's liability?",["₹10 lakh, as liability is co-extensive","Nil, as any loss of security fully discharges him","₹6 lakh, as he is discharged to the extent of the security's value","₹4 lakh, as his liability is limited to the security's value"],2,"Section 141: Surety's right to securities","The surety is discharged to the extent of the value of the lost security. The figures are illustrative."]
 ];
-function renderSpine(){
-  const nav = document.getElementById("spineNav");
-  nav.innerHTML = SPINE_ITEMS.map(it => `<a class="spine-item" href="#${it.target}"><span class="num">${it.n}</span><span class="lbl">${it.l}</span></a>`).join("");
-  document.getElementById("entryCountFoot").textContent = `${state.entries.length} ${state.entries.length===1?'entry':'entries'} logged`;
-}
-
-/* Boot the form-related UI */
-function initForm(){
-  document.getElementById("inpDate").valueAsDate = new Date();
-  refreshAllCategorySelects();
-  populateSelect(document.getElementById("logFilterSabha"), "sabhaType", "All sabha types");
-  renderSpine();
-  addVblock("First Vakta");
-}
-
-window.__vakta = { state, saveState, uid }; // exposed for the sync module below
-
-document.addEventListener("DOMContentLoaded", initForm);
-if(document.readyState !== "loading") initForm();
-
-/* The rest of this namespace (window.__vaktaSync helpers) is populated by vakta-sync.js */
-window.__vaktaInternal = {
-  get state(){ return state; },
-  saveState, refreshAllCategorySelects, renderLog, renderSpine, toast,
-  buildAudioFilename, sanitizeForFile, escapeHtml,
-  get pendingAudioFiles(){ return pendingAudioFiles; }
+const KEY="contract-court-v1",L="ABCD",$=id=>document.getElementById(id);
+let cfg={n:4,names:["Team Justice","Team Equity","Team Verdict","Team Precedent"],timer:true,sound:true};
+let S=null,past=[],cur=null,tick=null,audio=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>(v<0?"−":"")+Math.abs(v);
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cfg,S}))}catch(e){}}
+function ac(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();return audio}
+function tone(f,at=0,len=.25,type="sine",vol=.14,to){if(!cfg.sound)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.02)}catch(e){}}
+function noise(at,len,freq,vol,q=1){if(!cfg.sound)return;try{const a=ac(),n=Math.ceil(a.sampleRate*len),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type="bandpass";f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;src.connect(f).connect(g).connect(a.destination);src.start(a.currentTime+at)}catch(e){}}
+const SFX={
+ gavel(at=0){[0,.22].forEach(d=>{noise(at+d,.12,700,1.1);tone(150,at+d,.18,"sine",.4,60)})},
+ click(){tone(900,0,.06,"triangle",.1)},
+ tick(left){noise(0,.04,left%2?2200:3100,.8,6);if(left<=10){tone(left%2?880:1175,0,.09,"square",.06);tone(70,.4,.16,"sine",.35,45)}},
+ timeup(){[0,.35,.7].forEach(d=>tone(330,d,.28,"square",.12));tone(165,1.05,.8,"sawtooth",.14,80)},
+ right(){SFX.gavel();[523,659,784,1047].forEach((f,i)=>tone(f,.4+i*.12,.35,"triangle",.18));for(let i=0;i<45;i++)noise(.7+Math.random()*1.4,.05,900+Math.random()*1800,.35)},
+ wrong(){SFX.gavel();tone(220,.4,.35,"sawtooth",.13,180);tone(165,.75,.7,"sawtooth",.13,90)},
+ pass(){tone(300,0,.3,"sine",.14,900);noise(0,.3,1500,.3)},
+ undo(){tone(800,0,.25,"sine",.12,300)},
+ win(){SFX.gavel();[523,523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,.4+i*.16,i===7?.9:.2,"triangle",.2));for(let i=0;i<110;i++)noise(1.4+Math.random()*2.5,.05,900+Math.random()*1800,.35)}
 };
-
-})();
-
+function seg(el,items,active,pick){el.innerHTML="";items.forEach(([label,v])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",v===active);b.onclick=()=>pick(v);el.appendChild(b)})}
+function setup(){
+ seg($("count"),[["2",2],["3",3],["4",4]],cfg.n,v=>{cfg.n=v;setup()});
+ seg($("timerSeg"),[["On",true],["Off",false]],cfg.timer,v=>{cfg.timer=v;setup()});
+ $("names").innerHTML="";
+ for(let i=0;i<cfg.n;i++){const x=document.createElement("input");x.id="team"+i;x.value=cfg.names[i];x.maxLength=24;x.setAttribute("aria-label","Name of team "+(i+1));x.oninput=()=>cfg.names[i]=x.value;$("names").appendChild(x)}
+}
+function render(){
+ $("setup").hidden=!!S;$("game").hidden=!S;$("tools").hidden=!S;
+ $("sound").textContent=cfg.sound?"🔊 Sound on":"🔇 Sound off";
+ if(!S){setup();return}
+ $("undo").disabled=!past.length;
+ $("scores").innerHTML=S.teams.map((t,i)=>`<button class="team glass ${i===S.turn?"turn":""}" data-i="${i}" aria-label="Give the turn to ${esc(t.name)}"><div class="n">${esc(t.name)}${i===S.turn?" · picks next":""}</div><div class="s ${t.score<0?"neg":""}">${num(t.score)}</div></button>`).join("");
+ $("scores").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.turn=+b.dataset.i;save();render()});
+ $("board").innerHTML=ROUNDS.map((r,c)=>`<div class="round glass" style="--c:var(--r${c+1})"><div class="rhead"><span class="ricon" aria-hidden="true">${ICONS[c]}</span><small>Round ${c+1}</small><b>${r}</b></div><div class="tiles">${VALUES.map((v,k)=>{const id=c*4+k,d=S.done[id];return `<button class="tile" data-q="${id}" ${d?"disabled":""} aria-label="Round ${c+1}, ${v} points${d?", closed":""}">${d?"Closed":v}</button>`}).join("")}</div></div>`).join("");
+ $("board").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openQ(+b.dataset.q));
+}
+function stop(){clearInterval(tick);tick=null}
+function openQ(id){cur={id,team:S.turn,sel:null,passed:[],result:null,left:TIMES[id%4],running:false};$("overlay").hidden=false;drawQ();SFX.gavel();$("sheet").scrollTop=0;if(cfg.timer)run()}
+function run(){stop();cur.running=true;tick=setInterval(()=>{cur.left--;if(cur.left<=0){cur.left=0;stop();cur.running=false;SFX.timeup()}else SFX.tick(cur.left);clock()},1000);clock()}
+function clock(){const e=$("clock");if(!e)return;e.style.setProperty("--p",(cur.left/TIMES[cur.id%4]*100)+"%");e.classList.toggle("hurry",cur.left<=10);const b=e.firstChild;b.textContent=cur.left===0?"Time":cur.running?cur.left+"s":"▶ "+cur.left}
+function closeQ(){stop();cur=null;$("overlay").hidden=true;render();if(Object.keys(S.done).length===16&&!S.ended){S.ended=true;save();verdict()}}
+function drawQ(){
+ const q=Q[cur.id],v=VALUES[cur.id%4],c=Math.floor(cur.id/4),r=cur.result;
+ $("sheet").className="sheet full";$("sheet").style.setProperty("--c",`var(--r${c+1})`);
+ $("sheet").innerHTML=`<div class="grab"></div><div class="qtop"><div><span class="pill">${ICONS[c]} ${ROUNDS[c]} · ${v}</span><div class="stakes">Correct +${v} · Wrong −${v/2} · Pass 0</div></div>${cfg.timer&&!r?'<div class="clock" id="clock"><button aria-label="Pause or resume timer"></button></div>':""}</div>
+ <div class="casebar"><div class="pic" aria-hidden="true">${PICS[cur.id]}</div><div><small>🏛️ In the matter of</small><h2 class="case">${q[0]}</h2></div></div><p class="qtext">${q[1]}</p>
+ ${r?"":'<div class="label">🎙️ Answering team</div><div class="seg" id="who"></div><div style="height:12px"></div>'}
+ <div class="opts">${q[2].map((o,i)=>{let k="";if(r){if(i===q[3])k="right";else if(i===cur.sel&&r==="wrong")k="wrong"}return `<button class="opt ${k}" data-o="${i}" ${r?"disabled":""} aria-pressed="${!r&&cur.sel===i}"><i>${L[i]}</i><span>${o}</span></button>`}).join("")}</div>
+ ${r?`<div class="verdict ${r==="right"?"good":r==="wrong"?"bad":""}" role="status"><b>${r==="right"?`Sustained! +${v} to ${esc(S.teams[cur.team].name)}`:r==="wrong"?`Overruled! −${v/2} to ${esc(S.teams[cur.team].name)}`:"No points awarded"}</b><p><strong>Answer ${L[q[3]]}.</strong> ${q[4]}. ${q[5]}</p>${r==="skip"?"":`<span class="stamp" aria-hidden="true">${r==="right"?"SUSTAINED":"OVERRULED"}</span>`}</div><div class="actions"><button class="btn primary" id="back">Back to the board</button></div>`
+ :`<div class="actions"><button class="btn primary" id="lock" ${cur.sel===null?"disabled":""}>🔒 Lock answer</button><button class="btn" id="pass">⏭️ Pass</button><button class="btn" id="skip">👁️ Reveal, no points</button><button class="btn" id="cancel">✖️ Close</button></div>`}`;
+ if(r){$("back").onclick=closeQ;$("back").focus();return}
+ seg($("who"),S.teams.map((t,i)=>[t.name+(cur.passed.includes(i)?" (passed)":""),i]),cur.team,i=>{cur.team=i;drawQ()});
+ $("sheet").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{cur.sel=+b.dataset.o;SFX.click();drawQ()});
+ $("lock").onclick=()=>settle(cur.sel===q[3]?"right":"wrong");
+ $("skip").onclick=()=>settle("skip");
+ $("cancel").onclick=closeQ;
+ $("pass").onclick=()=>{if(!cur.passed.includes(cur.team))cur.passed.push(cur.team);if(cur.passed.length>=S.teams.length){settle("skip");return}do{cur.team=(cur.team+1)%S.teams.length}while(cur.passed.includes(cur.team));cur.sel=null;cur.left=TIMES[cur.id%4];SFX.pass();drawQ();if(cfg.timer)run()};
+ if(cfg.timer){$("clock").firstChild.onclick=()=>{if(cur.running){stop();cur.running=false;clock()}else{if(!cur.left)cur.left=TIMES[cur.id%4];run()}};clock()}
+}
+function settle(result){
+ stop();past.push(JSON.stringify(S));const v=VALUES[cur.id%4];
+ if(result==="right"){S.teams[cur.team].score+=v;SFX.right()}
+ if(result==="wrong"){S.teams[cur.team].score-=v/2;SFX.wrong()}
+ if(result==="skip")SFX.gavel();S.done[cur.id]=true;S.turn=(S.turn+1)%S.teams.length;cur.result=result;save();render();drawQ();
+}
+function verdict(){
+ const rank=[...S.teams].sort((a,b)=>b.score-a.score),top=rank.filter(t=>t.score===rank[0].score),all=Object.keys(S.done).length===16;
+ $("overlay").hidden=false;
+ $("sheet").className="sheet";$("sheet").innerHTML=`<div class="winner"><div class="trophy" aria-hidden="true">${all?"🏆":"⚖️"}</div><div class="label">${all?"Final verdict":"Interim order"}</div><h2>${top.map(t=>esc(t.name)).join(" & ")}</h2><p>${top.length>1?(all?"The bench declares a tie.":"Tied for the lead."):(all?"wins the case.":"is leading.")}</p><ol>${rank.map(t=>`<li><span>${1+rank.filter(o=>o.score>t.score).length}. ${esc(t.name)}</span><span class="${t.score<0?"neg":""}">${num(t.score)}</span></li>`).join("")}</ol><div class="actions"><button class="btn primary" id="back">Back to the board</button></div></div>`;
+ $("back").onclick=()=>{$("overlay").hidden=true};
+ if(all){SFX.win();for(let i=0;i<70;i++){const e=document.createElement("div");e.className="confetti";e.style.cssText=`left:${Math.random()*100}vw;background:var(--${["gold2","r1","r2","r3","r4"][i%5]});animation-delay:${Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+}
+$("start").onclick=()=>{S={teams:cfg.names.slice(0,cfg.n).map((n,i)=>({name:n.trim()||"Team "+(i+1),score:0})),turn:0,done:{}};past=[];save();SFX.gavel();render();scrollTo(0,0)};
+$("test").onclick=()=>{cfg.sound=true;SFX.right()};
+$("undo").onclick=()=>{if(past.length){S=JSON.parse(past.pop());SFX.undo();save();render()}};
+$("sound").onclick=()=>{cfg.sound=!cfg.sound;save();render()};
+$("finish").onclick=verdict;
+$("reset").onclick=()=>{$("overlay").hidden=false;$("sheet").className="sheet";$("sheet").innerHTML='<div class="winner"><h2>Start a new game?</h2><p>The current scores will be cleared.</p><div class="actions"><button class="btn primary" id="yes">Start new game</button><button class="btn" id="no">Keep playing</button></div></div>';$("yes").onclick=()=>{S=null;past=[];save();$("overlay").hidden=true;render()};$("no").onclick=()=>{$("overlay").hidden=true}};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){cfg=d.cfg;S=d.S}}catch(e){}
+render();
 </script>
-<script>
-/* ==========================================================================
-   VAKTA — Apps Script Sync module
-   Talks to a single Google Apps Script Web App endpoint (see Code.gs).
-   The script runs with its owner's permissions against its own bound Sheet
-   and an auto-created "Vakta" Drive folder — no OAuth client, no per-user
-   Google sign-in, no Cloud Console setup required on this side.
-   Talks to vakta.js only through window.__vaktaInternal.
-   ========================================================================== */
-(function(){
-"use strict";
-
-const V = () => window.__vaktaInternal;
-
-window.__vaktaConnected = false;
-
-/* ---------------------- UI wiring ---------------------- */
-document.getElementById("saveSyncCfgBtn").addEventListener("click", ()=>{
-  const s = V().state.sync;
-  s.webAppUrl = document.getElementById("cfgWebAppUrl").value.trim();
-  V().saveState();
-  V().toast("Sync settings saved.", "ok");
-});
-
-document.getElementById("openSetupGuide").addEventListener("click", (e)=>{
-  e.preventDefault();
-  alert(
-"Apps Script setup (one-time, ~3 min):\n\n" +
-"1. Create or open a Google Sheet you want to use as the register.\n" +
-"2. Extensions > Apps Script.\n" +
-"3. Delete the placeholder code, paste in the contents of Code.gs (bundled with Vakta).\n" +
-"4. Deploy > New deployment > type: Web app.\n" +
-"   Execute as: Me.   Who has access: Anyone.\n" +
-"5. Click Deploy, authorize the permissions prompt (it's your own script, on your own data).\n" +
-"6. Copy the Web app URL (ends in /exec) into the box above.\n\n" +
-"See the bundled SETUP_GUIDE.md for full detail."
-  );
-});
-
-function setStatus(on, label, pending){
-  const pill = document.getElementById("statusPill");
-  pill.classList.toggle("on", !!on);
-  pill.classList.toggle("pending", !!pending);
-  document.getElementById("statusLabel").textContent = label;
-}
-
-/* ---------------------- Transport ----------------------
-   Sent as a plain-text body (not application/json) on purpose: this keeps
-   the request a CORS "simple request" so the browser skips a preflight
-   OPTIONS call, which Apps Script Web Apps don't reliably answer. The
-   script parses e.postData.contents as JSON regardless of declared type. */
-async function callScript(action, payload){
-  const s = V().state.sync;
-  if(!s.webAppUrl){ throw new Error("Add your Apps Script Web App URL first."); }
-  const body = Object.assign({ action }, payload || {});
-  const res = await fetch(s.webAppUrl, { method: "POST", body: JSON.stringify(body) });
-  const text = await res.text();
-  let json;
-  try{ json = JSON.parse(text); }
-  catch(e){ throw new Error("Unexpected response from script (is the deployment URL correct and set to 'Anyone'?): " + text.slice(0,200)); }
-  if(!json.ok) throw new Error(json.error || "Script returned an error.");
-  return json;
-}
-
-document.getElementById("connectGoogleBtn").addEventListener("click", async ()=>{
-  const s = V().state.sync;
-  s.webAppUrl = document.getElementById("cfgWebAppUrl").value.trim();
-  V().saveState();
-  if(!s.webAppUrl){ V().toast("Paste your Apps Script Web App URL first.", "err"); return; }
-  await connect();
-});
-
-async function connect(){
-  const s = V().state.sync;
-  setStatus(false, "Connecting…", true);
-  logSync("Pinging Apps Script…");
-  try{
-    const res = await callScript("ping", {});
-    s.sheetUrl = res.sheetUrl || "";
-    s.driveFolderUrl = res.driveFolderUrl || "";
-    V().saveState();
-    window.__vaktaConnected = true;
-    document.getElementById("syncNowBtn").disabled = false;
-    setStatus(true, "Connected");
-    logSync(`Connected. Sheet: "${res.sheetName}". Drive folder: "${res.driveFolderName}".`);
-    return true;
-  }catch(err){
-    window.__vaktaConnected = false;
-    setStatus(false, "Not connected");
-    logSync("Error: " + err.message);
-    V().toast("Couldn't connect to Apps Script: " + err.message, "err");
-    return false;
-  }
-}
-
-/* ---------------------- File -> base64 (chunked to avoid call-stack limits) ---------------------- */
-async function fileToBase64(file){
-  const buf = await file.arrayBuffer();
-  const bytes = new Uint8Array(buf);
-  let binary = "";
-  const chunk = 0x8000;
-  for(let i = 0; i < bytes.length; i += chunk){
-    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-  }
-  return btoa(binary);
-}
-
-/* ---------------------- Single-entry push (immediate, at save time) ---------------------- */
-async function pushEntry(entry, file){
-  const payload = {
-    id: entry.id, date: entry.date, sabhaType: entry.sabhaTypeName, vaktaType: entry.vaktaType,
-    vaktaCategory: entry.vaktaCategoryName, firstName: entry.firstName, lastName: entry.lastName,
-    formattedName: entry.formattedName, topic: entry.topic, type: entry.typeName, event: entry.eventName,
-    tags: entry.tags, audioFileName: entry.audioFileName, createdAt: entry.createdAt
-  };
-  if(file){
-    payload.audioBase64 = await fileToBase64(file);
-    payload.audioMime = file.type || "audio/mpeg";
-  }
-  return callScript("appendEntry", { entry: payload });
-}
-window.__vaktaPushEntry = pushEntry;
-
-/* ---------------------- FULL SYNC (pull-focused: entries already push at save time) ---------------------- */
-let syncing = false;
-
-async function syncNow(silent){
-  if(syncing) return;
-  const s = V().state.sync;
-  if(!s.webAppUrl){ V().toast("Add your Apps Script Web App URL first.", "err"); return; }
-
-  syncing = true;
-  setStatus(true, "Syncing…", true);
-  logSync("Starting sync…");
-
-  try{
-    // 1. Pull remote config, merge anything not seen locally (by name)
-    const cfgRes = await callScript("getConfig", {});
-    mergeConfig("sabhaType", cfgRes.config.sabhaType, false);
-    mergeConfig("vaktaCategory", cfgRes.config.vaktaCategory, true);
-    mergeConfig("type", cfgRes.config.type, false);
-    mergeConfig("event", cfgRes.config.event, false);
-    V().refreshAllCategorySelects();
-    logSync("Categories merged from sheet.");
-
-    // 2. Push the merged local list back so the sheet matches (full overwrite — lists are small)
-    await callScript("saveConfig", { kind: "sabhaType", rows: V().state.config.sabhaType.map(c=>[c.id,c.name]) });
-    await callScript("saveConfig", { kind: "vaktaCategory", rows: V().state.config.vaktaCategory.map(c=>[c.id,c.name,c.format||""]) });
-    await callScript("saveConfig", { kind: "type", rows: V().state.config.type.map(c=>[c.id,c.name]) });
-    await callScript("saveConfig", { kind: "event", rows: V().state.config.event.map(c=>[c.id,c.name]) });
-    logSync("Categories pushed to sheet.");
-
-    // 3. Entries push immediately at save time now (see pushEntry above), so
-    // nothing local should ever be unsynced. This is only a safety net.
-    const pending = V().state.entries.filter(e => !e.synced);
-    if(pending.length){
-      logSync(`${pending.length} unsynced local ${pending.length===1?'entry':'entries'} found — pushing.`);
-      for(const entry of pending){
-        const file = V().pendingAudioFiles[entry.id];
-        const res = await pushEntry(entry, file);
-        entry.driveFileId = res.driveFileId || null;
-        entry.synced = true;
-        logSync(`Pushed ${entry.formattedName}${file ? " + audio" : ""}.`);
-      }
-      V().saveState();
-    }
-
-    // 4. Pull remote entries not present locally (by id)
-    const listRes = await callScript("listEntries", {});
-    const localIds = new Set(V().state.entries.map(e=>e.id));
-    let pulled = 0;
-    (listRes.rows || []).forEach(row=>{
-      const [id,date,sabhaType,vaktaType,vaktaCategory,firstName,lastName,formattedName,topic,type,event,tags,audioFileName,driveFileId,createdAt] = row;
-      if(!id || localIds.has(id)) return;
-      V().state.entries.push({
-        id, date, sabhaTypeId: null, sabhaTypeName: sabhaType, vaktaType,
-        vaktaCategoryId: null, vaktaCategoryName: vaktaCategory,
-        firstName, lastName: lastName||"", formattedName, topic: topic||"",
-        typeId: null, typeName: type||"", eventId: null, eventName: event||"",
-        tags: tags ? String(tags).split(",").map(t=>t.trim()).filter(Boolean) : [],
-        audioFileName, driveFileId: driveFileId||null, synced:true,
-        createdAt: createdAt || new Date().toISOString()
-      });
-      pulled++;
-    });
-    if(pulled) V().saveState();
-    logSync(`${pulled} remote ${pulled===1?'entry':'entries'} pulled in.`);
-
-    s.lastSyncAt = new Date().toISOString();
-    V().saveState();
-    V().renderLog();
-    V().renderSpine();
-    setStatus(true, "Synced " + new Date(s.lastSyncAt).toLocaleTimeString());
-    if(!silent) V().toast("Sync complete.", "ok");
-    logSync("Done.");
-  }catch(err){
-    console.error(err);
-    setStatus(window.__vaktaConnected, "Sync error");
-    logSync("Error: " + err.message);
-    V().toast("Sync error: " + err.message, "err");
-  }finally{
-    syncing = false;
-  }
-}
-window.__vaktaSyncNow = syncNow;
-
-function mergeConfig(kind, rows, withFormat){
-  const local = V().state.config[kind];
-  const localNames = new Set(local.map(c=>c.name.toLowerCase()));
-  (rows || []).forEach(row=>{
-    const [id, name, format] = row;
-    if(!name || localNames.has(String(name).toLowerCase())) return;
-    const item = { id: id || window.__vakta.uid(), name };
-    if(withFormat) item.format = format || "{first} {last}";
-    local.push(item);
-    localNames.add(String(name).toLowerCase());
-  });
-}
-
-function logSync(msg){
-  const el = document.getElementById("syncLogWrap");
-  const line = document.createElement("div");
-  line.textContent = "· " + msg;
-  el.appendChild(line);
-  el.scrollTop = el.scrollHeight;
-}
-
-document.getElementById("syncNowBtn").addEventListener("click", ()=> syncNow(false));
-
-/* ---------------------- Auto-connect + auto-pull on page open ---------------------- */
-async function autoConnectAndSync(){
-  const s = V().state.sync;
-  if(!s.webAppUrl) s.webAppUrl = window.VAKTA_DEFAULT_WEB_APP_URL;
-  V().saveState();
-  logSync("Opening — connecting to Apps Script automatically…");
-  const ok = await connect();
-  if(ok) await syncNow(true);
-}
-autoConnectAndSync();
-
-})();
-
-</script>
-</body>
-</html>
+</body></html>
