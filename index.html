@@ -7,7 +7,7 @@
  --bg:#eef0f6;--ink:#141a2e;--soft:#5d6580;--glass:rgba(255,255,255,.72);--solid:#fff;--line:rgba(20,26,46,.1);
  --brass:#8a6414;--gold1:#f6d98a;--gold2:#d4a53c;--on-gold:#2b1d02;
  --good:#157f4b;--good-bg:#dcf5e8;--bad:#c02b36;--bad-bg:#fde5e7;
- --r1:#3556d8;--r2:#7b3fc4;--r3:#b83263;--r4:#0f7f7a;
+ --r1:#3556d8;--r2:#7b3fc4;--r3:#b83263;--r4:#0f7f7a;--r5:#b4520f;
  --glow1:rgba(80,110,240,.22);--glow2:rgba(212,165,60,.25);--shadow:0 10px 30px rgba(24,32,70,.12);
  --display:'Fraunces',Georgia,serif;--body:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;
 }
@@ -57,16 +57,16 @@ th{color:var(--soft);font-weight:600;font-size:13px}
 .team.turn{border:2px solid var(--gold2)}
 .team.turn .n{color:var(--brass)}
 .neg{color:var(--bad)}
-.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .round{padding:12px;display:flex;flex-direction:column;gap:10px;--c:var(--r1)}
 .rhead{background:var(--c);color:#fff;border-radius:14px;padding:12px;text-align:center;min-height:88px;display:flex;flex-direction:column;justify-content:center}
 .rhead small{font-size:12px;opacity:.85;font-weight:600}
-.rhead b{font:600 19px/1.15 var(--display)}
+.rhead b{font:600 17px/1.15 var(--display);min-height:2.3em;display:grid;place-items:center}
 .tiles{display:grid;gap:10px}
 .tile{height:84px;border-radius:16px;background:linear-gradient(160deg,#222d5e,#0f1636);color:#f6d98a;font:800 32px var(--display);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px rgba(8,12,34,.28);transition:transform .15s,box-shadow .15s}
 .tile:hover:not(:disabled){transform:translateY(-3px);box-shadow:inset 0 0 0 2px #d4a53c,0 12px 22px rgba(8,12,34,.35)}
 .tile:disabled{background:var(--line);color:var(--soft);box-shadow:none;font:600 14px var(--body)}
-@media(max-width:760px){.board{grid-template-columns:1fr}.rhead{min-height:0}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.tile{height:62px;font-size:21px}.tile:disabled{font-size:12px}}
+@media(max-width:760px){.board{grid-template-columns:1fr}.rhead{min-height:0}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.tile{height:62px;font-size:21px}.tile:disabled{font-size:12px}}
 .overlay{position:fixed;inset:0;background:rgba(5,8,20,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 .sheet{background:var(--solid);border:1px solid var(--line);border-radius:28px;width:min(760px,100%);max-height:100%;overflow:auto;padding:12px 22px 22px;box-shadow:0 30px 70px rgba(0,0,0,.45);animation:up .35s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes up{from{transform:translateY(50px) scale(.96)}to{transform:none}}
@@ -142,11 +142,13 @@ th{color:var(--soft);font-weight:600;font-size:13px}
 .wrap:has(#setup[hidden]) .hero{display:none}
 @media(min-width:761px) and (max-height:900px){.rhead{min-height:100px;padding:8px}.ricon{font-size:26px}.tile{height:clamp(54px,8.5vh,84px)}}
 @media(max-width:760px){.rhead{min-height:0}.tile:not(:disabled)::after{font-size:11px;right:4px}}
+.qtext b{font-weight:800;color:var(--brass)}
+@media(max-width:760px){.rhead b{min-height:0}}
 </style>
 <div class="wrap">
  <header>
   <div class="seal" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="#f6d98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v25M11 31h14M6 10h24M6 10l-4 10h8zM30 10l-4 10h8z"/><path d="M2 20a4 3 0 008 0M26 20a4 3 0 008 0"/></svg></div>
-  <div class="titles"><h1>Contract Court</h1><p class="sub">Jeopardy on the Indian Contract Act, 1872. 4 rounds, 16 real cases.</p></div>
+  <div class="titles"><h1>Contract Court</h1><p class="sub">Jeopardy on the Indian Contract Act, 1872. 5 rounds: 12 real cases and a Bollywood finale.</p></div>
   <div class="tools" id="tools" hidden>
    <button class="btn" id="undo">↩️ Undo</button><button class="btn" id="sound">Sound on</button><button class="btn" id="finish">🏆 Verdict</button><button class="btn" id="reset">🔄 New game</button>
   </div>
@@ -161,35 +163,34 @@ th{color:var(--soft);font-weight:600;font-size:13px}
   <div><div class="label">Team names</div><div class="names" id="names"></div></div>
   <div><div class="label">Timer</div><div class="seg" id="timerSeg"></div></div>
   <table><tr><th>Question</th><th>Correct</th><th>Wrong</th><th>Pass</th><th>Time</th></tr>
-   <tr><td>10</td><td>+10</td><td>−5</td><td>0</td><td>30s</td></tr><tr><td>50</td><td>+50</td><td>−25</td><td>0</td><td>45s</td></tr>
-   <tr><td>100</td><td>+100</td><td>−50</td><td>0</td><td>60s</td></tr><tr><td>500</td><td>+500</td><td>−250</td><td>0</td><td>90s</td></tr></table>
+   <tr><td>100</td><td>+100</td><td>−50</td><td>0</td><td>30s</td></tr><tr><td>200</td><td>+200</td><td>−100</td><td>0</td><td>45s</td></tr>
+   <tr><td>300</td><td>+300</td><td>−150</td><td>0</td><td>60s</td></tr></table>
   <button class="btn" id="test">🔊 Test the sound</button><button class="btn primary" id="start">🔨 Court is now in session</button>
  </section>
  <main id="game" hidden><div class="scores" id="scores"></div><div class="board" id="board"></div></main>
 </div>
 <div class="overlay" id="overlay" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
-const ROUNDS=["Order! Order!","Objection, My Lord!","Case Dismissed!","Take Into Custody"],ICONS=["🔨","✋","📜","🔐"],PICS=["📨","🐎","🏫","🏪","🕯️","🍀","🚢","💷","🎭","🧳","📚","🧺","🧥","🐴","💍","🏦"],VALUES=[10,50,100,500],TIMES=[30,45,60,90];
+const ROUNDS=["Order! Order!","Objection, My Lord!","Case Dismissed!","Take Into Custody","Bollywood Adalat"],ICONS=["🔨","✋","📜","🔐","🎬"],PICS=["📨","🐎","🏪","🍀","🚢","💷","🧳","📚","🧺","🧥","🐴","🏦","📅","🌩️","👨‍⚖️"],VALUES=[100,200,300],TIMES=[30,45,60];
 /* case, question, options, correct index, section, reason */
 const Q=[
 ["Harvey v Facey (1893)","Harvey telegraphed Facey: “Will you sell us Bumper Hall Pen? Telegraph lowest cash price.” Facey replied only with the lowest price, £900, and Harvey wired that he agreed to buy. Facey's reply was:",["A specific offer","A statement of price, not an offer","A counter-offer","An acceptance"],1,"Section 2(a): Proposal","Stating a price only gives information. It shows no willingness to be bound."],
 ["Felthouse v Bindley (1862)","An uncle offered to buy his nephew's horse, writing that if he heard nothing, he would consider it his. The nephew never replied, but told his auctioneer to keep the horse out of a sale. The auctioneer sold it by mistake, and the uncle sued him. Was the horse the uncle's?",["Yes, as the nephew had mentally accepted","Yes, as the uncle had waived the need for a reply","No, as acceptance was never communicated to the uncle","No, as offers between relatives lack legal intention"],2,"Sections 2(b) and 7: Acceptance","Silence or a private intention is not acceptance. It must be communicated."],
-["Powell v Lee (1908)","School managers voted to appoint Powell as headmaster but authorised nobody to tell him. One manager informed him anyway. The managers then reconsidered and chose someone else. What was the result?",["Contract formed when the vote was passed","Contract formed, as Powell learnt of the decision","Contract voidable at Powell's option","No contract, as there was no authorised communication of acceptance"],3,"Section 4: Communication","Acceptance must be communicated by the acceptor or someone with authority."],
 ["Durga Prasad v Baldeo (1880)","Durga Prasad spent money building shops in a market at the Collector's request. Shopkeepers who later occupied them promised him commission on goods sold there. When he sued for it, why did he fail?",["Past acts can never be consideration in India","The commission was not adequate compared with his spending","He built at a third party's desire, not the promisors' desire","Consideration cannot involve any person other than promisor and promisee"],2,"Section 2(d): Consideration","The act must be done at the desire of the promisor."],
-["Ranganayakamma v Alwar Setti (1889)","A 13-year-old widow was pressured to adopt a boy: relatives of the boy would not let her husband's body be removed for cremation until she agreed. Which essential of a valid contract does this pressure attack?",["Free consent, through coercion","Certainty of terms","Possibility of performance","Consideration"],0,"Section 15: Coercion","Consent obtained through such pressure is not free."],
 ["Guthing v Lynn (1831)","A man bought a horse and promised to pay £5 more “if the horse was lucky to him.” The seller later tried to enforce this extra promise. Why did it fail?",["It restrained trade (Sec 27)","Its meaning was uncertain (Sec 29)","It restrained legal proceedings (Sec 28)","It was impossible from the start (Sec 56)"],1,"Section 29: Uncertainty","Nobody can say with certainty what “lucky” means."],
 ["Raffles v Wichelhaus (1864)","A buyer agreed to purchase cotton arriving from Bombay on the ship “Peerless.” Two ships had that name, sailing months apart. The buyer meant one and the seller meant the other. Which essential was mainly defeated?",["Lawful object","Intention to create legal relations","Free and genuine consent, due to mistake","Possibility of performance"],2,"Sections 13 and 20: Consent and mistake","The parties did not agree on the same thing in the same sense."],
 ["Leslie v Sheill (1914)","A minor lied about being an adult and obtained a loan of £400 from moneylenders. They sued to get an equivalent sum back. Applying the rules on minors from your slides, which is correct?",["He must repay, as his lie stops him from pleading minority","The loan is voidable, so the lender may choose to enforce it","He must repay once he ratifies the loan on turning adult","The lender cannot enforce repayment, and the lie creates no estoppel"],3,"Section 11: Competency","A minor's agreement is void, cannot be ratified, and estoppel does not bind the minor."],
-["Taylor v Caldwell (1863)","Taylor hired the Surrey Gardens Music Hall for four concerts. Before the first one, the hall burnt down without either side's fault. The contract ended by:",["Breach","Novation","Remission","Impossibility of performance"],3,"Section 56: Impossibility","The hall was essential to performance, so its destruction ended the contract."],
 ["Hochster v De La Tour (1853)","In April, De La Tour hired Hochster as a travel courier from 1 June. On 11 May, he said he no longer wanted him. Hochster sued before June. His suit was:",["Premature, as performance was not yet due","Valid, because this was anticipatory breach","Valid, because this was actual breach on the due date","Invalid, as no work had been done"],1,"Section 39: Anticipatory breach","A clear refusal before the due date allows the other party to sue at once."],
 ["Planche v Colburn (1831)","An author was to be paid £100 for a book in a publisher's series. After he had done research and written part of it, the publisher dropped the series. He recovered payment for work done. This remedy is:",["Quantum meruit","Specific performance","Liquidated damages","Injunction"],0,"Remedy: Quantum meruit","It means “as much as he has earned.”"],
 ["Victoria Laundry v Newman Industries (1949)","A laundry bought a large boiler, and the seller knew it was wanted for immediate use. Delivery was months late. The laundry claimed (i) ordinary lost business profits and (ii) profits from especially lucrative dyeing contracts that the seller knew nothing about. What could it recover?",["Both, as both losses followed from the delay","Neither, as lost profits are always too remote","Ordinary lost profits, but not the special lucrative contract profits","The special contract profits only, as they were the larger actual loss"],2,"Section 73: Damages","Ordinary loss is recoverable. Special loss needs the other party's knowledge."],
 ["Ultzen v Nicols (1894)","A waiter took a diner's coat, without being asked, and hung it on a hook behind him. The coat was stolen during the meal. The restaurant owner was liable as:",["Bailee","Pawnee","Surety","Indemnifier"],0,"Sections 148 and 151: Bailment","By taking charge of the coat, the restaurant had to take reasonable care of it."],
 ["Great Northern Railway v Swaffield (1874)","A horse sent by rail arrived at night with nobody to collect it. The railway placed it with a stable keeper and later claimed the charges from the owner. It succeeded on the principle of:",["Agency by ratification","Agency by holding out","Express agency","Agency of necessity"],3,"Section 189: Agency in emergency","An emergency allowed reasonable steps to protect the owner's property."],
-["Lallan Prasad v Rahmat Ali (1967)","A lender advanced money against pledged goods. He sued for repayment but was unable to produce and return those goods. What follows?",["He gets the full debt, as a pawnee may sue on it","He cannot recover the debt while unable to return the goods","He gets the debt, and the borrower loses ownership of the goods","He gets only the interest, while the principal is automatically cancelled"],1,"Sections 172 to 176: Pledge","A pawnee who sues for the debt must be able to return the pledged goods."],
-["State Bank of Saurashtra v Chitranjan Raja (1980)","A bank loan was secured by a personal guarantee and pledged goods. The goods were lost through the bank's negligence. Apply the rule to these assumed figures: debt ₹10 lakh, value of lost goods ₹4 lakh, no consent from the surety. What is the surety's liability?",["₹10 lakh, as liability is co-extensive","Nil, as any loss of security fully discharges him","₹6 lakh, as he is discharged to the extent of the security's value","₹4 lakh, as his liability is limited to the security's value"],2,"Section 141: Surety's right to securities","The surety is discharged to the extent of the value of the lost security. The figures are illustrative."]
+["State Bank of Saurashtra v Chitranjan Raja (1980)","A bank loan was secured by a personal guarantee and pledged goods. The goods were lost through the bank's negligence. Apply the rule to these assumed figures: debt ₹10 lakh, value of lost goods ₹4 lakh, no consent from the surety. What is the surety's liability?",["₹10 lakh, as liability is co-extensive","Nil, as any loss of security fully discharges him","₹6 lakh, as he is discharged to the extent of the security's value","₹4 lakh, as his liability is limited to the security's value"],2,"Section 141: Surety's right to securities","The surety is discharged to the extent of the value of the lost security. The figures are illustrative."],
+["Damini (1993)","<b>Damini</b> made “tareekh pe tareekh” famous, as a frustrated lawyer protests that the court keeps giving new dates instead of a decision. What is postponing a hearing to a later date called?",["Acquittal","Adjournment","Appeal","Injunction"],1,"Courtroom basics","An adjournment postpones a hearing to another time or date."],
+["OMG – Oh My God! (2012)","In <b>OMG – Oh My God!</b>, an earthquake destroys Kanji's shop. Suppose he had agreed to rent that very shop to a trader from next week, and neither was at fault. What happens to that agreement?",["It becomes void, as performance is now impossible","Kanji is liable for breach of contract","It becomes voidable only at Kanji's option","It continues, and the trader must still pay rent"],0,"Section 56: Impossibility","When the subject matter is destroyed without fault, the contract becomes void."],
+["Jolly LLB (2013)","<b>Jolly LLB</b> is a courtroom battle over a hit-and-run case. Suppose a witness agrees to lie in court for ₹5 lakh, lies as promised, and is not paid. Can he recover the money?",["Yes, because he has performed his promise","Yes, because both parties gave free consent","Yes, but only if the agreement was in writing","No, because the agreement has an unlawful object and is void"],3,"Section 23: Lawful object","Courts will not enforce an agreement to give false evidence."]
 ];
-const KEY="contract-court-v1",L="ABCD",$=id=>document.getElementById(id);
+const KEY="contract-court-v2",L="ABCD",$=id=>document.getElementById(id);
 let cfg={n:4,names:["Team Justice","Team Equity","Team Verdict","Team Precedent"],timer:true,sound:true};
 let S=null,past=[],cur=null,tick=null,audio=null;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -223,19 +224,19 @@ function render(){
  $("undo").disabled=!past.length;
  $("scores").innerHTML=S.teams.map((t,i)=>`<button class="team glass ${i===S.turn?"turn":""}" data-i="${i}" aria-label="Give the turn to ${esc(t.name)}"><div class="n">${esc(t.name)}${i===S.turn?" · picks next":""}</div><div class="s ${t.score<0?"neg":""}">${num(t.score)}</div></button>`).join("");
  $("scores").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.turn=+b.dataset.i;save();render()});
- $("board").innerHTML=ROUNDS.map((r,c)=>`<div class="round glass" style="--c:var(--r${c+1})"><div class="rhead"><span class="ricon" aria-hidden="true">${ICONS[c]}</span><small>Round ${c+1}</small><b>${r}</b></div><div class="tiles">${VALUES.map((v,k)=>{const id=c*4+k,d=S.done[id];return `<button class="tile" data-q="${id}" ${d?"disabled":""} aria-label="Round ${c+1}, ${v} points${d?", closed":""}">${d?"Closed":v}</button>`}).join("")}</div></div>`).join("");
+ $("board").innerHTML=ROUNDS.map((r,c)=>`<div class="round glass" style="--c:var(--r${c+1})"><div class="rhead"><span class="ricon" aria-hidden="true">${ICONS[c]}</span><small>Round ${c+1}</small><b>${r}</b></div><div class="tiles">${VALUES.map((v,k)=>{const id=c*3+k,d=S.done[id];return `<button class="tile" data-q="${id}" ${d?"disabled":""} aria-label="Round ${c+1}, ${v} points${d?", closed":""}">${d?"Closed":v}</button>`}).join("")}</div></div>`).join("");
  $("board").querySelectorAll(".tile").forEach(b=>b.onclick=()=>openQ(+b.dataset.q));
 }
 function stop(){clearInterval(tick);tick=null}
-function openQ(id){cur={id,team:S.turn,sel:null,passed:[],result:null,left:TIMES[id%4],running:false};$("overlay").hidden=false;drawQ();SFX.gavel();$("sheet").scrollTop=0;if(cfg.timer)run()}
+function openQ(id){cur={id,team:S.turn,sel:null,passed:[],result:null,left:TIMES[id%3],running:false};$("overlay").hidden=false;drawQ();SFX.gavel();$("sheet").scrollTop=0;if(cfg.timer)run()}
 function run(){stop();cur.running=true;tick=setInterval(()=>{cur.left--;if(cur.left<=0){cur.left=0;stop();cur.running=false;SFX.timeup()}else SFX.tick(cur.left);clock()},1000);clock()}
-function clock(){const e=$("clock");if(!e)return;e.style.setProperty("--p",(cur.left/TIMES[cur.id%4]*100)+"%");e.classList.toggle("hurry",cur.left<=10);const b=e.firstChild;b.textContent=cur.left===0?"Time":cur.running?cur.left+"s":"▶ "+cur.left}
-function closeQ(){stop();cur=null;$("overlay").hidden=true;render();if(Object.keys(S.done).length===16&&!S.ended){S.ended=true;save();verdict()}}
+function clock(){const e=$("clock");if(!e)return;e.style.setProperty("--p",(cur.left/TIMES[cur.id%3]*100)+"%");e.classList.toggle("hurry",cur.left<=10);const b=e.firstChild;b.textContent=cur.left===0?"Time":cur.running?cur.left+"s":"▶ "+cur.left}
+function closeQ(){stop();cur=null;$("overlay").hidden=true;render();if(Object.keys(S.done).length===Q.length&&!S.ended){S.ended=true;save();verdict()}}
 function drawQ(){
- const q=Q[cur.id],v=VALUES[cur.id%4],c=Math.floor(cur.id/4),r=cur.result;
+ const q=Q[cur.id],v=VALUES[cur.id%3],c=Math.floor(cur.id/3),r=cur.result;
  $("sheet").className="sheet full";$("sheet").style.setProperty("--c",`var(--r${c+1})`);
  $("sheet").innerHTML=`<div class="grab"></div><div class="qtop"><div><span class="pill">${ICONS[c]} ${ROUNDS[c]} · ${v}</span><div class="stakes">Correct +${v} · Wrong −${v/2} · Pass 0</div></div>${cfg.timer&&!r?'<div class="clock" id="clock"><button aria-label="Pause or resume timer"></button></div>':""}</div>
- <div class="casebar"><div class="pic" aria-hidden="true">${PICS[cur.id]}</div><div><small>🏛️ In the matter of</small><h2 class="case">${q[0]}</h2></div></div><p class="qtext">${q[1]}</p>
+ <div class="casebar"><div class="pic" aria-hidden="true">${PICS[cur.id]}</div><div><small>${c===4?"🍿 Now showing":"🏛️ In the matter of"}</small><h2 class="case">${q[0]}</h2></div></div><p class="qtext">${q[1]}</p>
  ${r?"":'<div class="label">🎙️ Answering team</div><div class="seg" id="who"></div><div style="height:12px"></div>'}
  <div class="opts">${q[2].map((o,i)=>{let k="";if(r){if(i===q[3])k="right";else if(i===cur.sel&&r==="wrong")k="wrong"}return `<button class="opt ${k}" data-o="${i}" ${r?"disabled":""} aria-pressed="${!r&&cur.sel===i}"><i>${L[i]}</i><span>${o}</span></button>`}).join("")}</div>
  ${r?`<div class="verdict ${r==="right"?"good":r==="wrong"?"bad":""}" role="status"><b>${r==="right"?`Sustained! +${v} to ${esc(S.teams[cur.team].name)}`:r==="wrong"?`Overruled! −${v/2} to ${esc(S.teams[cur.team].name)}`:"No points awarded"}</b><p><strong>Answer ${L[q[3]]}.</strong> ${q[4]}. ${q[5]}</p>${r==="skip"?"":`<span class="stamp" aria-hidden="true">${r==="right"?"SUSTAINED":"OVERRULED"}</span>`}</div><div class="actions"><button class="btn primary" id="back">Back to the board</button></div>`
@@ -245,21 +246,21 @@ function drawQ(){
  $("sheet").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{cur.sel=+b.dataset.o;SFX.click();drawQ()});
  $("lock").onclick=()=>settle(cur.sel===q[3]?"right":"wrong");
  $("cancel").onclick=closeQ;
- $("pass").onclick=()=>{if(!cur.passed.includes(cur.team))cur.passed.push(cur.team);if(cur.passed.length>=S.teams.length){settle("skip");return}do{cur.team=(cur.team+1)%S.teams.length}while(cur.passed.includes(cur.team));cur.sel=null;cur.left=TIMES[cur.id%4];SFX.pass();drawQ();if(cfg.timer)run()};
- if(cfg.timer){$("clock").firstChild.onclick=()=>{if(cur.running){stop();cur.running=false;clock()}else{if(!cur.left)cur.left=TIMES[cur.id%4];run()}};clock()}
+ $("pass").onclick=()=>{if(!cur.passed.includes(cur.team))cur.passed.push(cur.team);if(cur.passed.length>=S.teams.length){settle("skip");return}do{cur.team=(cur.team+1)%S.teams.length}while(cur.passed.includes(cur.team));cur.sel=null;cur.left=TIMES[cur.id%3];SFX.pass();drawQ();if(cfg.timer)run()};
+ if(cfg.timer){$("clock").firstChild.onclick=()=>{if(cur.running){stop();cur.running=false;clock()}else{if(!cur.left)cur.left=TIMES[cur.id%3];run()}};clock()}
 }
 function settle(result){
- stop();past.push(JSON.stringify(S));const v=VALUES[cur.id%4];
+ stop();past.push(JSON.stringify(S));const v=VALUES[cur.id%3];
  if(result==="right"){S.teams[cur.team].score+=v;SFX.right()}
  if(result==="wrong"){S.teams[cur.team].score-=v/2;SFX.wrong()}
  if(result==="skip")SFX.gavel();S.done[cur.id]=true;S.turn=(S.turn+1)%S.teams.length;cur.result=result;save();render();drawQ();
 }
 function verdict(){
- const rank=[...S.teams].sort((a,b)=>b.score-a.score),top=rank.filter(t=>t.score===rank[0].score),all=Object.keys(S.done).length===16;
+ const rank=[...S.teams].sort((a,b)=>b.score-a.score),top=rank.filter(t=>t.score===rank[0].score),all=Object.keys(S.done).length===Q.length;
  $("overlay").hidden=false;
  $("sheet").className="sheet";$("sheet").innerHTML=`<div class="winner"><div class="trophy" aria-hidden="true">${all?"🏆":"⚖️"}</div><div class="label">${all?"Final verdict":"Interim order"}</div><h2>${top.map(t=>esc(t.name)).join(" & ")}</h2><p>${top.length>1?(all?"The bench declares a tie.":"Tied for the lead."):(all?"wins the case.":"is leading.")}</p><ol>${rank.map(t=>`<li><span>${1+rank.filter(o=>o.score>t.score).length}. ${esc(t.name)}</span><span class="${t.score<0?"neg":""}">${num(t.score)}</span></li>`).join("")}</ol><div class="actions"><button class="btn primary" id="back">Back to the board</button></div></div>`;
  $("back").onclick=()=>{$("overlay").hidden=true};
- if(all){SFX.win();for(let i=0;i<70;i++){const e=document.createElement("div");e.className="confetti";e.style.cssText=`left:${Math.random()*100}vw;background:var(--${["gold2","r1","r2","r3","r4"][i%5]});animation-delay:${Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+ if(all){SFX.win();for(let i=0;i<70;i++){const e=document.createElement("div");e.className="confetti";e.style.cssText=`left:${Math.random()*100}vw;background:var(--${["gold2","r1","r2","r3","r4","r5"][i%6]});animation-delay:${Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),4200)}}
 }
 $("start").onclick=()=>{S={teams:cfg.names.slice(0,cfg.n).map((n,i)=>({name:n.trim()||"Team "+(i+1),score:0})),turn:0,done:{}};past=[];save();SFX.gavel();render();scrollTo(0,0)};
 $("test").onclick=()=>{cfg.sound=true;SFX.right()};
