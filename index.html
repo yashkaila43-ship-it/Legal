@@ -239,12 +239,11 @@ function drawQ(){
  ${r?"":'<div class="label">🎙️ Answering team</div><div class="seg" id="who"></div><div style="height:12px"></div>'}
  <div class="opts">${q[2].map((o,i)=>{let k="";if(r){if(i===q[3])k="right";else if(i===cur.sel&&r==="wrong")k="wrong"}return `<button class="opt ${k}" data-o="${i}" ${r?"disabled":""} aria-pressed="${!r&&cur.sel===i}"><i>${L[i]}</i><span>${o}</span></button>`}).join("")}</div>
  ${r?`<div class="verdict ${r==="right"?"good":r==="wrong"?"bad":""}" role="status"><b>${r==="right"?`Sustained! +${v} to ${esc(S.teams[cur.team].name)}`:r==="wrong"?`Overruled! −${v/2} to ${esc(S.teams[cur.team].name)}`:"No points awarded"}</b><p><strong>Answer ${L[q[3]]}.</strong> ${q[4]}. ${q[5]}</p>${r==="skip"?"":`<span class="stamp" aria-hidden="true">${r==="right"?"SUSTAINED":"OVERRULED"}</span>`}</div><div class="actions"><button class="btn primary" id="back">Back to the board</button></div>`
- :`<div class="actions"><button class="btn primary" id="lock" ${cur.sel===null?"disabled":""}>🔒 Lock answer</button><button class="btn" id="pass">⏭️ Pass</button><button class="btn" id="skip">👁️ Reveal, no points</button><button class="btn" id="cancel">✖️ Close</button></div>`}`;
+ :`<div class="actions"><button class="btn primary" id="lock" ${cur.sel===null?"disabled":""}>🔒 Lock answer</button><button class="btn" id="pass">⏭️ Pass</button><button class="btn" id="cancel">✖️ Close</button></div>`}`;
  if(r){$("back").onclick=closeQ;$("back").focus();return}
  seg($("who"),S.teams.map((t,i)=>[t.name+(cur.passed.includes(i)?" (passed)":""),i]),cur.team,i=>{cur.team=i;drawQ()});
  $("sheet").querySelectorAll(".opt").forEach(b=>b.onclick=()=>{cur.sel=+b.dataset.o;SFX.click();drawQ()});
  $("lock").onclick=()=>settle(cur.sel===q[3]?"right":"wrong");
- $("skip").onclick=()=>settle("skip");
  $("cancel").onclick=closeQ;
  $("pass").onclick=()=>{if(!cur.passed.includes(cur.team))cur.passed.push(cur.team);if(cur.passed.length>=S.teams.length){settle("skip");return}do{cur.team=(cur.team+1)%S.teams.length}while(cur.passed.includes(cur.team));cur.sel=null;cur.left=TIMES[cur.id%4];SFX.pass();drawQ();if(cfg.timer)run()};
  if(cfg.timer){$("clock").firstChild.onclick=()=>{if(cur.running){stop();cur.running=false;clock()}else{if(!cur.left)cur.left=TIMES[cur.id%4];run()}};clock()}
