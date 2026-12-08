@@ -196,7 +196,7 @@ const Q=[
 ["Jolly LLB (2013)","<b>Jolly LLB</b> is a courtroom battle over a hit-and-run case. Suppose a witness agrees to lie in court for ₹5 lakh, lies as promised, and is not paid. Can he recover the money?",["Yes, because he has performed his promise","Yes, because both parties gave free consent","Yes, but only if the agreement was in writing","No, because the agreement has an unlawful object and is void"],3,"Section 23: Lawful object","Courts will not enforce an agreement to give false evidence."]
 ];
 const KEY="contract-court-v1",L="ABCD",$=id=>document.getElementById(id);
-let cfg={n:4,names:["Team Justice","Team Equity","Team Verdict","Team Precedent"],timer:true,sound:true};
+let cfg={n:4,names:["Team Justice","Team Equity","Team Verdict","Team Precedent","Team Counsel"],timer:true,sound:true};
 let S=null,past=[],cur=null,tick=null,audio=null;
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num=v=>(v<0?"−":"")+Math.abs(v);
@@ -217,7 +217,7 @@ const SFX={
 };
 function seg(el,items,active,pick){el.innerHTML="";items.forEach(([label,v])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",v===active);b.onclick=()=>pick(v);el.appendChild(b)})}
 function setup(){
- seg($("count"),[["2",2],["3",3],["4",4]],cfg.n,v=>{cfg.n=v;setup()});
+ seg($("count"),[["2",2],["3",3],["4",4],["5",5]],cfg.n,v=>{cfg.n=v;setup()});
  seg($("timerSeg"),[["On",true],["Off",false]],cfg.timer,v=>{cfg.timer=v;setup()});
  $("names").innerHTML="";
  for(let i=0;i<cfg.n;i++){const x=document.createElement("input");x.id="team"+i;x.value=cfg.names[i];x.maxLength=24;x.setAttribute("aria-label","Name of team "+(i+1));x.oninput=()=>cfg.names[i]=x.value;$("names").appendChild(x)}
